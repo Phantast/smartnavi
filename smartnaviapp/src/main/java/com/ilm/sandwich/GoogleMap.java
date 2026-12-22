@@ -3,6 +3,11 @@ package com.ilm.sandwich;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Dialog;
+import android.widget.FrameLayout;
+import android.view.Gravity;
+import android.util.TypedValue;
+import android.graphics.drawable.GradientDrawable;
+import android.view.ContextThemeWrapper;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -45,6 +50,7 @@ import androidx.cardview.widget.CardView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.FragmentManager;
@@ -1072,29 +1078,48 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
         final String lang = Locale.getDefault().getLanguage();
         final float dp = getResources().getDisplayMetrics().density;
 
-        final Dialog dialog = new Dialog(this, android.R.style.Theme_Material_Light_NoActionBar);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.WHITE);
-        int pad = (int) (16 * dp);
-        root.setPadding(pad, pad, pad, 0);
+        // Small dropdown card laid over the search bar (like the old Google overlay),
+        // not a full screen. Light theme so typed text is dark on white.
+        final Context light = new ContextThemeWrapper(this, R.style.AppTheme_Light);
+        final int textDark = 0xFF212121;
+        final int textGrey = 0xFF666666;
+        final Dialog dialog = new Dialog(this, android.R.style.Theme_Translucent_NoTitleBar);
+        final FrameLayout root = new FrameLayout(light);
+        root.setBackgroundColor(0x33000000);
+        root.setOnClickListener(v -> dialog.dismiss()); // tap outside the card closes it
 
-        final EditText input = new EditText(this);
+        final LinearLayout card = new LinearLayout(light);
+        card.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable cardBg = new GradientDrawable();
+        cardBg.setColor(Color.WHITE);
+        cardBg.setCornerRadius(24 * dp);
+        card.setBackground(cardBg);
+        card.setElevation(6 * dp);
+        card.setClipToOutline(true);
+        card.setClickable(true); // taps on the card do not close the dialog
+
+        final EditText input = new EditText(light);
         input.setHint(getResources().getString(R.string.tx_search_here));
+        input.setTextColor(textDark);
+        input.setHintTextColor(0xFF888888);
+        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        input.setBackground(null);
         input.setSingleLine(true);
         input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
-        root.addView(input, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        input.setPadding((int) (20 * dp), 0, (int) (20 * dp), 0);
+        input.setMinHeight((int) (66 * dp));
+        card.addView(input, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, (int) (66 * dp)));
 
-        final ProgressBar busy = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        final ProgressBar busy = new ProgressBar(light, null, android.R.attr.progressBarStyleHorizontal);
         busy.setIndeterminate(true);
         busy.setVisibility(View.INVISIBLE);
-        root.addView(busy, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        card.addView(busy, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, (int) (4 * dp)));
 
         final List<PlaceSearch.Result> shown = new ArrayList<>();
         final ArrayAdapter<PlaceSearch.Result> adapter = new ArrayAdapter<PlaceSearch.Result>(
-                this, android.R.layout.simple_list_item_2, android.R.id.text1, shown) {
+                light, android.R.layout.simple_list_item_2, android.R.id.text1, shown) {
             @NonNull
             @Override
             public View getView(int position, View convertView, @NonNull ViewGroup parent) {
@@ -1102,19 +1127,52 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
                 PlaceSearch.Result r = getItem(position);
                 TextView t1 = v.findViewById(android.R.id.text1);
                 TextView t2 = v.findViewById(android.R.id.text2);
+                t1.setTextColor(textDark);
+                t2.setTextColor(textGrey);
                 t1.setText(r.name);
                 String dist = PlaceSearch.formatDistance(r.distanceMeters);
                 t2.setText(dist.isEmpty() ? r.address : dist + "  \u00b7  " + r.address);
                 return v;
             }
         };
-        ListView listView = new ListView(this);
+        // The list only grows as tall as its rows (at most ~6 rows), above the keyboard
+        final int maxListPx = (int) (6 * 64 * dp);
+        ListView listView = new ListView(light) {
+            @Override
+            protected void onMeasure(int widthSpec, int heightSpec) {
+                int avail = MeasureSpec.getMode(heightSpec) == MeasureSpec.UNSPECIFIED
+                        ? maxListPx : Math.min(maxListPx, MeasureSpec.getSize(heightSpec));
+                super.onMeasure(widthSpec, MeasureSpec.makeMeasureSpec(avail, MeasureSpec.AT_MOST));
+            }
+        };
+        listView.setBackgroundColor(Color.WHITE);
         listView.setAdapter(adapter);
-        root.addView(listView, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        card.addView(listView, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // Same place and width as the search bar on the map
+        final FrameLayout.LayoutParams cardLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP);
+        final View bar = findViewById(R.id.searchBarCard);
+        cardLp.leftMargin = cardLp.rightMargin = (int) (64 * dp);
+        cardLp.topMargin = (int) (44 * dp);
+        root.addView(card, cardLp);
+        final int[] barPos = new int[2];
+        if (bar != null && bar.getWidth() > 0) {
+            bar.getLocationOnScreen(barPos);
+            final int barWidth = bar.getWidth();
+            root.post(() -> {
+                int[] rootPos = new int[2];
+                root.getLocationOnScreen(rootPos);
+                cardLp.leftMargin = Math.max(0, barPos[0] - rootPos[0]);
+                cardLp.rightMargin = Math.max(0, root.getWidth() - cardLp.leftMargin - barWidth);
+                cardLp.topMargin = Math.max(0, barPos[1] - rootPos[1]);
+                card.setLayoutParams(cardLp);
+            });
+        }
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
-            v.setPadding(pad + bars.left, pad + bars.top, pad + bars.right, bars.bottom);
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.navigationBars() | WindowInsetsCompat.Type.ime());
+            v.setPadding(0, 0, 0, bars.bottom + (int) (8 * dp));
             return insets;
         });
 
@@ -1181,6 +1239,9 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
             searchGeneration++;
         });
         if (dialog.getWindow() != null) {
+            // Draw edge to edge, so the card can sit exactly on the search bar
+            // and the keyboard height arrives as an inset (padding above)
+            WindowCompat.setDecorFitsSystemWindows(dialog.getWindow(), false);
             dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
                     | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         }
