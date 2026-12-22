@@ -10,14 +10,14 @@ if (localPropertiesFile.exists()) {
 android {
     namespace 'com.ilm.sandwich'
 
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         minSdk 21
-        targetSdk 35
+        targetSdk 36
         applicationId 'com.ilm.sandwich'
-        versionCode 58
-        versionName '2.5.0'
+        versionCode 59
+        versionName '2.5.1'
 
         def directionsKey = localProperties.getProperty('DIRECTIONS_API_KEY', '')
         buildConfigField 'String', 'DIRECTIONS_API_KEY', "\"${directionsKey}\""
