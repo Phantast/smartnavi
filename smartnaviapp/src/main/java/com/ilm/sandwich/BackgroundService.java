@@ -28,6 +28,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationServices;
 import com.google.firebase.analytics.FirebaseAnalytics;
 import com.ilm.sandwich.sensors.Core;
 import com.ilm.sandwich.tools.Config;
@@ -63,86 +65,132 @@ public class BackgroundService extends AppCompatActivity {
             });
 
 
+    // Google Play Services fused location (what Google Maps listens to). Mock mode stays on
+    // only while this client lives, so keep one client for the whole background session.
+    private static FusedLocationProviderClient fusedClient;
+    private static boolean fusedMockOn = false;
+    private static Context appContext;
+
+    private static String[] mockProviders() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            return new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER,
+                    LocationManager.FUSED_PROVIDER};
+        }
+        return new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER};
+    }
+
+    /**
+     * Turn on all mock sources: the gps + network (+ fused on Android 12+) test providers and
+     * the Play Services fused mock mode. Without the fused mock mode Google Maps keeps mixing in
+     * real Wi-Fi/cell positions and drifts away after a few seconds.
+     * Throws SecurityException if SmartNavi is not the chosen mock location app.
+     */
+    static void enableMockProviders() {
+        mocLocationProvider = LocationManager.GPS_PROVIDER;
+        mocNetworkProvider = LocationManager.NETWORK_PROVIDER;
+        // gps first: if this throws SecurityException the caller shows the developer settings dialog
+        addOneTestProvider(LocationManager.GPS_PROVIDER, true);
+        for (String p : mockProviders()) {
+            if (p.equals(LocationManager.GPS_PROVIDER)) continue;
+            try {
+                addOneTestProvider(p, false);
+            } catch (Exception e) {
+                if (BuildConfig.debug) Log.i("Location-Status", "Could not mock " + p + ": " + e.getMessage());
+            }
+        }
+        setFusedMockMode(true);
+    }
+
+    private static void addOneTestProvider(String provider, boolean gpsLike) {
+        try {
+            // a provider left over from an earlier run would make addTestProvider fail on old Androids
+            geoLocationManager.removeTestProvider(provider);
+        } catch (Exception ignored) {
+        }
+        geoLocationManager.addTestProvider(provider, false, false, false, false,
+                gpsLike, gpsLike, gpsLike, 1 /* power low */, 1 /* accuracy fine */);
+        geoLocationManager.setTestProviderEnabled(provider, true);
+    }
+
+    @SuppressLint("MissingPermission")
+    private static void setFusedMockMode(boolean on) {
+        try {
+            if (on) {
+                if (appContext == null) return;
+                if (fusedClient == null) {
+                    fusedClient = LocationServices.getFusedLocationProviderClient(appContext);
+                }
+                fusedClient.setMockMode(true);
+                fusedMockOn = true;
+            } else if (fusedClient != null) {
+                fusedClient.setMockMode(false);
+                fusedMockOn = false;
+            }
+        } catch (Exception e) {
+            // SecurityException if not the mock location app, or Play Services missing
+            fusedMockOn = false;
+            if (BuildConfig.debug) Log.i("Location-Status", "Fused mock mode " + on + " failed: " + e.getMessage());
+        }
+    }
+
     public static void pauseFakeProvider() {
         if (BuildConfig.debug)
             Log.i("Location-Status", "pause Fake Provider");
-        try {
-            geoLocationManager.setTestProviderEnabled(mocLocationProvider, false);
-            geoLocationManager.removeTestProvider(mocLocationProvider);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        try {
-            geoLocationManager.setTestProviderEnabled(mocNetworkProvider, false);
-            geoLocationManager.removeTestProvider(mocNetworkProvider);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        removeAllTestProviders();
     }
 
     public static void reactivateFakeProvider() {
         if (BuildConfig.debug)
             Log.i("Location-Status", "reactivate Fake Provider");
         try {
-            mocLocationProvider = LocationManager.GPS_PROVIDER;
-            geoLocationManager.addTestProvider(mocLocationProvider, false, false, false, false, true, true, true, 0, 5);
-            geoLocationManager.setTestProviderEnabled(mocLocationProvider, true);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        try {
-            mocNetworkProvider = LocationManager.NETWORK_PROVIDER;
-            geoLocationManager.addTestProvider(mocNetworkProvider, false, false, false, false, false, false, false, 0, 5);
-            geoLocationManager.setTestProviderEnabled(mocNetworkProvider, true);
+            enableMockProviders();
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    @SuppressLint("NewApi")
+    private static Location buildFakeLocation(String provider) {
+        Location l = new Location(provider);
+        l.setAccuracy(1);
+        l.setAltitude(Core.altitude);
+        l.setLatitude(Core.startLat);
+        l.setLongitude(Core.startLon);
+        l.setSpeed(0.8f);
+        l.setBearing((float) Core.azimuth);
+        l.setTime(System.currentTimeMillis());
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            l.setSpeedAccuracyMetersPerSecond(0.01f);
+            l.setBearingAccuracyDegrees(1);
+            l.setVerticalAccuracyMeters(1);
+        }
+        l.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
+        return l;
+    }
+
+    @SuppressLint({"NewApi", "MissingPermission"})
     public static void newFakePosition() {
         // Write positions to variables so the map can pick them up when called again
         sGeoLat = Core.startLat;
         sGeoLon = Core.startLon;
         steps = Core.stepCounter;
+        if (geoLocationManager == null) return;
 
-        loc = new Location(mocLocationProvider);
-        loc.setAccuracy(1);
-        loc.setAltitude(Core.altitude);
-        loc.setLatitude(Core.startLat);
-        loc.setLongitude(Core.startLon);
-        loc.setProvider(mocLocationProvider);
-        loc.setSpeed(0.8f);
-        loc.setBearing((float) Core.azimuth);
-        loc.setTime(System.currentTimeMillis());
+        loc = buildFakeLocation(mocLocationProvider != null ? mocLocationProvider : LocationManager.GPS_PROVIDER);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            loc.setSpeedAccuracyMetersPerSecond(0.01f);
-            loc.setBearingAccuracyDegrees(1);
-            loc.setVerticalAccuracyMeters(1);
+        // Feed every mocked provider the same position (fresh time stamps each call)
+        for (String p : mockProviders()) {
+            try {
+                geoLocationManager.setTestProviderLocation(p, buildFakeLocation(p));
+            } catch (Exception e) {
+                // provider not mocked (yet), ignore
+            }
         }
-
-        loc.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
-
-        try {
-            geoLocationManager.setTestProviderLocation(mocLocationProvider, loc);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        // Also feed the network provider so FusedLocationProviderClient
-        // doesn't fall back to real network locations
-        try {
-            Location networkLoc = new Location(mocNetworkProvider);
-            networkLoc.setLatitude(Core.startLat);
-            networkLoc.setLongitude(Core.startLon);
-            networkLoc.setAltitude(Core.altitude);
-            networkLoc.setAccuracy(1);
-            networkLoc.setTime(System.currentTimeMillis());
-            networkLoc.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
-            geoLocationManager.setTestProviderLocation(mocNetworkProvider, networkLoc);
-        } catch (Exception e) {
-            // Network provider mock may not be set up yet, ignore
+        if (fusedMockOn && fusedClient != null) {
+            try {
+                fusedClient.setMockLocation(buildFakeLocation("fused"));
+            } catch (Exception e) {
+                if (BuildConfig.debug) Log.i("Location-Status", "Fused mock location failed: " + e.getMessage());
+            }
         }
 
         if (BuildConfig.debug) {
@@ -251,20 +299,10 @@ public class BackgroundService extends AppCompatActivity {
 
     public void starte() {
         try {
-            mocLocationProvider = LocationManager.GPS_PROVIDER;
-            mocNetworkProvider = LocationManager.NETWORK_PROVIDER;
-
-            geoLocationManager.addTestProvider(mocLocationProvider, false, false, false, false, true, true, true, 1, 1);
-            geoLocationManager.setTestProviderEnabled(mocLocationProvider, true);
-
-            // Also mock the network provider to prevent FusedLocationProviderClient
-            // from falling back to real cell/WiFi locations
-            try {
-                geoLocationManager.addTestProvider(mocNetworkProvider, false, false, false, false, false, false, false, 1, 1);
-                geoLocationManager.setTestProviderEnabled(mocNetworkProvider, true);
-            } catch (Exception e) {
-                if (BuildConfig.debug) Log.i("Location-Status", "Could not mock network provider: " + e.getMessage());
-            }
+            appContext = getApplicationContext();
+            enableMockProviders();
+            // first position right away, so Maps never sees a gap
+            newFakePosition();
 
             shouldStart = false;
             updateButtonText();
@@ -360,25 +398,19 @@ public class BackgroundService extends AppCompatActivity {
     }
 
     private static void removeAllTestProviders() {
-        try {
-            geoLocationManager.setTestProviderEnabled(mocLocationProvider, false);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        try {
-            geoLocationManager.removeTestProvider(mocLocationProvider);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        try {
-            geoLocationManager.setTestProviderEnabled(mocNetworkProvider, false);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        try {
-            geoLocationManager.removeTestProvider(mocNetworkProvider);
-        } catch (Exception e) {
-            e.printStackTrace();
+        setFusedMockMode(false);
+        if (geoLocationManager == null) return;
+        for (String p : mockProviders()) {
+            try {
+                geoLocationManager.setTestProviderEnabled(p, false);
+            } catch (Exception e) {
+                // not mocked
+            }
+            try {
+                geoLocationManager.removeTestProvider(p);
+            } catch (Exception e) {
+                // not mocked
+            }
         }
     }
 

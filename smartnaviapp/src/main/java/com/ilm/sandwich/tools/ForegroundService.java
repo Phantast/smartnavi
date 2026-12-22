@@ -11,7 +11,9 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.util.Log;
 
 import androidx.core.app.NotificationCompat;
@@ -31,6 +33,26 @@ public class ForegroundService extends Service {
     // Guard against re-posting after the service is stopping
     private volatile boolean isStopping = false;
     private BroadcastReceiver dismissReceiver;
+
+    // Re-send the mock position every second, also when no new sensor data arrives
+    // (phone lying still, sensors slowed down). Stale mock positions make Google Maps
+    // fall back to real Wi-Fi/cell positions after 10-20 s.
+    private static final long MOCK_REPEAT_MS = 1000;
+    private final Handler mockHandler = new Handler(Looper.getMainLooper());
+    private final Runnable mockRepeat = new Runnable() {
+        @Override
+        public void run() {
+            if (isStopping) return;
+            if (Config.backgroundServiceActive) {
+                try {
+                    BackgroundService.newFakePosition();
+                } catch (Exception e) {
+                    Log.e(TAG, "Mock repeat failed", e);
+                }
+            }
+            mockHandler.postDelayed(this, MOCK_REPEAT_MS);
+        }
+    };
 
     @Override
     public void onCreate() {
@@ -92,6 +114,8 @@ public class ForegroundService extends Service {
                 startForeground(NOTIFICATION_ID, notification);
             }
             Log.i(TAG, "startForeground called successfully");
+            mockHandler.removeCallbacks(mockRepeat);
+            mockHandler.post(mockRepeat);
         } catch (Exception e) {
             Log.e(TAG, "Failed to start foreground service", e);
             cleanupNotification();
@@ -164,6 +188,7 @@ public class ForegroundService extends Service {
 
         // Set stopping flag FIRST to prevent the receiver from re-posting
         isStopping = true;
+        mockHandler.removeCallbacks(mockRepeat);
         Config.backgroundServiceActive = false;
 
         // Unregister the dismiss receiver before cancelling notification
