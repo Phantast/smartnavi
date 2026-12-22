@@ -93,6 +93,8 @@ import com.ilm.sandwich.sensors.Core;
 import com.ilm.sandwich.tools.Config;
 import com.ilm.sandwich.tools.PolylineDecoder;
 import com.ilm.sandwich.tools.RouteManager;
+import com.ilm.sandwich.tools.NavRoute;
+import com.ilm.sandwich.ui.NavigationController;
 import com.ilm.sandwich.tools.Locationer;
 import com.ilm.sandwich.tools.MySupportMapFragment;
 import com.ilm.sandwich.tools.TouchableWrapper;
@@ -163,8 +165,6 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
     private MapViewModel viewModel;
     private FirebaseAnalytics mFirebaseAnalytics;
     private com.google.android.gms.maps.GoogleMap map;
-    private String[] html_instructions = new String[31];
-    private String[] polylineArray = new String[31];
     private final ExecutorService routeExecutor = Executors.newSingleThreadExecutor();
     private final ExecutorService searchExecutor = Executors.newSingleThreadExecutor();
     private PlacesClient placesClient;
@@ -174,8 +174,12 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
     private boolean knownReasonForBreak = false;
     private boolean finishedTalking = false;
     private boolean listVisible = false;
-    private Polyline[] completeRoute = new Polyline[31];
     private FloatingActionButton fab;
+    // SmartNavi 2.6 navigation screen
+    private NavigationController nav;
+    private String pendingDestName;
+    private boolean pendingAutoStart = false;
+    private int insetTop = 0, insetBottom = 0;
 
     public static double computeDistanz(double lat, double lon) {
         // Entfernung bzw. Distanz zur eigenen aktuellen Position
@@ -193,7 +197,10 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
         } catch (Exception e) {
             e.printStackTrace();
         }
-        if (follow) {
+        if (nav != null) nav.onPosition(Core.startLat, Core.startLon);
+        if (follow && nav != null && nav.isActive()) {
+            map.animateCamera(CameraUpdateFactory.newCameraPosition(followCamera(startLatLng, map.getCameraPosition().zoom)));
+        } else if (follow) {
             if (Core.lastErrorGPS < 100) {
                 map.animateCamera(CameraUpdateFactory.newCameraPosition(CameraPosition.fromLatLngZoom(startLatLng, 18.0F)));
             } else if (Core.lastErrorGPS < 231) {
@@ -301,6 +308,17 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
                 ViewGroup.LayoutParams lp = v.getLayoutParams();
                 lp.height = insets.bottom;
                 v.setLayoutParams(lp);
+                return windowInsets;
+            });
+        }
+
+        View navOverlay = findViewById(R.id.navOverlay);
+        if (navOverlay != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(navOverlay, (v, windowInsets) -> {
+                Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+                insetTop = bars.top;
+                insetBottom = bars.bottom;
+                if (nav != null) nav.setInsets(insetTop, insetBottom);
                 return windowInsets;
             });
         }
@@ -427,6 +445,9 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
         drawableDest = BitmapFactory.decodeResource(getResources(), R.drawable.finish2);
 
         map.setIndoorEnabled(true);
+        map.getUiSettings().setMapToolbarEnabled(false);
+        nav = new NavigationController(this, map, navHost);
+        nav.setInsets(insetTop, insetBottom);
 
 
         //Check if magnetic sensor is existing. If not: Warn user!
@@ -633,11 +654,11 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
         destMarker.setVisible(false);
 
         currentPosition = map.addMarker(new MarkerOptions().position(northPoleHideout)
-                .icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_maps_indicator_current_position_ohne)).anchor(0.5f, 0.5f));
+                .icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_maps_indicator_current_position_ohne)).anchor(0.5f, 0.5f).flat(true).zIndex(5));
         currentPosition.setVisible(false);
 
         current_position_anim_ohne = map.addMarker(new MarkerOptions().position(northPoleHideout)
-                .icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_maps_indicator_current_position_anim_ohne)).anchor(0.5f, 0.5f));
+                .icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_maps_indicator_current_position_anim_ohne)).anchor(0.5f, 0.5f).flat(true).zIndex(5));
         current_position_anim_ohne.setVisible(false);
     }
 
@@ -720,6 +741,8 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
                 drawableDest = BitmapFactory.decodeResource(getResources(), R.drawable.finish2);
                 setDestPosition(destLatLng);
                 showRouteInfo();
+                pendingDestName = null;
+                pendingAutoStart = true;
                 fetchRouteAsync();
             }
         } catch (Exception e) {
@@ -738,15 +761,28 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
             } else {
                 zoomLevel = map.getCameraPosition().zoom;
             }
-            CameraPosition followPosition = new CameraPosition.Builder().target(newPos).bearing(0.0F).tilt(0.0F).zoom(zoomLevel).build();
-            map.animateCamera(CameraUpdateFactory.newCameraPosition(followPosition));
+            map.animateCamera(CameraUpdateFactory.newCameraPosition(followCamera(newPos, zoomLevel)));
         }
         fab.hide();
+        if (nav != null) nav.setFollowing(true);
     }
 
     public void setFollowOff() {
         followMe = false;
-        fab.show();
+        if (nav != null && nav.isOpen()) {
+            nav.setFollowing(false);   // the green 'Re-centre' pill replaces the FAB on a route
+        } else {
+            fab.show();
+        }
+    }
+
+    /** Camera that follows the user: north up, or (2.6) turning with the user while navigating. */
+    private CameraPosition followCamera(LatLng pos, float zoom) {
+        if (nav != null && nav.isHeadingUp()) {
+            return new CameraPosition.Builder().target(pos).bearing((float) Core.azimuth).tilt(45.0F)
+                    .zoom(Math.max(zoom, 18.5F)).build();
+        }
+        return new CameraPosition.Builder().target(pos).bearing(0.0F).tilt(0.0F).zoom(zoom).build();
     }
 
     public void setHome() {
@@ -800,14 +836,11 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
         if (followMe) {
             if (now % 2 != 0) {
                 // Camera points north
-                CameraPosition currentPlace = new CameraPosition.Builder().target(newPos).bearing(0.0F).tilt(0.0F).zoom(zoomLevel).build();
-                map.animateCamera(CameraUpdateFactory.newCameraPosition(currentPlace));
+                map.animateCamera(CameraUpdateFactory.newCameraPosition(followCamera(newPos, zoomLevel)));
             }
         }
         now++;
-        if (segmentCounter < (phases - 1) && waitedAtStart) {
-            segmentControl();
-        }
+        if (nav != null) nav.onPosition(Core.startLat, Core.startLon);
     }
 
     public void setFirstPosition() {
@@ -859,47 +892,6 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
         return poly;
     }
 
-    public void segmentControl() {
-        double abstand = computeDistanz(gp2Latk[segmentCounter], gp2Lonk[segmentCounter]);
-        if (abstand < 0.03 && finishedTalking) {
-            finishedTalking = false;
-            completeRoute[segmentCounter].remove();
-            segmentCounter++;
-            Spanned marked_up = Html.fromHtml(html_instructions[segmentCounter]);
-            String textString = marked_up.toString();
-            TextView mapText = findViewById(R.id.mapText);
-            if (mapText != null) {
-                mapText.setText(textString);
-            }
-            Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-            String textString2;
-            if (language.equalsIgnoreCase("de")) {
-                textString2 = "Als nächstes, " + textString;
-            } else if (language.equalsIgnoreCase("es")) {
-                textString2 = "A continuacion, " + textString;
-            } else if (language.equalsIgnoreCase("fr")) {
-                textString2 = "Ensuite, " + textString;
-            } else if (language.equalsIgnoreCase("pl")) {
-                textString2 = "Nastepnie, " + textString;
-            } else if (language.equalsIgnoreCase("it")) {
-                textString2 = "Successivamente,  " + textString;
-            } else if (language.equalsIgnoreCase("en")) {
-                textString2 = "Next, " + textString;
-            } else {
-                textString2 = textString;
-            }
-            if (speechOutput) {
-                textString2 = textString2.replace("-", " ");
-                textString2 = textString2.replace("/", " ");
-                mTts.speak(textString2, TextToSpeech.QUEUE_FLUSH, null, null);
-            }
-            if (vibration) {
-                v.vibrate(300);
-            }
-            mainHandler.postDelayed(() -> finishedTalking = true, 10000);
-        }
-    }
-
     public void showRouteInfo() {
         TextView mapText = findViewById(R.id.mapText);
         View mapContainer = findViewById(R.id.mapTextContainer);
@@ -908,30 +900,6 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
             mapContainer.setVisibility(View.VISIBLE);
         }
     }
-
-    public void makeInfo(String endAddress, String firstDistance) {
-        TextView mapText = findViewById(R.id.mapText);
-        View mapContainer = findViewById(R.id.mapTextContainer);
-        if (firstDistance != null && mapText != null && mapContainer != null) {
-            mapText.setText(endAddress + "\n\n" + firstDistance);
-            mapContainer.setVisibility(View.VISIBLE);
-            if (speechOutput) {
-                firstDistance = firstDistance.replace("-", " ").replace("\n", " ").replace("/", " ");
-                mTts.speak(firstDistance, TextToSpeech.QUEUE_FLUSH, null, null);
-            }
-            mainHandler.postDelayed(() -> {
-                finishedTalking = true;
-                waitedAtStart = true;
-            }, 8500);
-            uTaskIsOn = true;
-        } else {
-            Toast.makeText(this, getApplicationContext().getResources().getString(R.string.tx_30), Toast.LENGTH_LONG).show();
-            if (mapContainer != null) {
-                mapContainer.setVisibility(View.INVISIBLE);
-            }
-        }
-    }
-
 
     @Override
     protected void onResume() {
@@ -1056,6 +1024,8 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
         destLatLng = latLng;
         setDestPosition(destLatLng);
         showRouteInfo();
+        pendingDestName = name;
+        pendingAutoStart = false;
         fetchRouteAsync();
         // Show selected destination in the search bar
         TextView searchText = findViewById(R.id.searchBarText);
@@ -1345,19 +1315,14 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
         setPosition(false);
         drawableDest = BitmapFactory.decodeResource(getResources(), R.drawable.finish2);
         setDestPosition(destLatLng);
+        pendingDestName = getString(R.string.nav_pin);
+        pendingAutoStart = false;
         fetchRouteAsync();
     }
 
     public void setDestPosition(LatLng z) {
         destMarker.setPosition(z);
         destMarker.setVisible(true);
-    }
-
-    public void routeStartAnimation(LatLng northeast, LatLng southwest) {
-        mFirebaseAnalytics.logEvent("Route_Created_Successfully", null);
-        LatLngBounds grenzen = new LatLngBounds(southwest, northeast);
-        map.animateCamera(CameraUpdateFactory.newLatLngBounds(grenzen, 100));
-        mainHandler.postDelayed(() -> resetCameraAndFollow(), 3000);
     }
 
     private void appRateDialog() {
@@ -1447,10 +1412,11 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
         if (destMarker != null && destMarker.isVisible()) {
             destMarker.setVisible(false);
         }
-        for (int a = 0; a <= routeParts; a++) {
-            completeRoute[a].remove();
-        }
+        if (nav != null) nav.end();
         routeHasBeenDrawn = false;
+        uTaskIsOn = false;
+        CardView sbc = findViewById(R.id.searchBarCard);
+        if (sbc != null) sbc.setVisibility(View.VISIBLE);
         setFollowOn();
         View mapContainer = findViewById(R.id.mapTextContainer);
         if (mapContainer != null) {
@@ -1495,6 +1461,8 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
     }
 
     private void fetchRouteAsync() {
+        // start from the newest position (steps move Core.startLat/Lon without touching startLatLng)
+        if (Core.startLat != 0 || Core.startLon != 0) startLatLng = new LatLng(Core.startLat, Core.startLon);
         final LatLng src = GoogleMap.startLatLng;
         final LatLng dest = GoogleMap.destLatLng;
         final String lang = language;
@@ -1512,54 +1480,68 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
     }
 
     private void onRouteFetched(RouteManager.RouteResult result) {
-        waitedAtStart = false;
-        counterRouteComplexity = phases = segmentCounter = 0;
-
+        View mapContainer = findViewById(R.id.mapTextContainer);
+        if (mapContainer != null) mapContainer.setVisibility(View.INVISIBLE);
+        NavRoute r = null;
         if (result.success) {
-            phases = result.phases;
-            drawPath(result.stepsArray);
-            followMe = false;
-            routeStartAnimation(result.northeastBound, result.southwestBound);
-        }
-        makeInfo(result.endAddress, result.distanceInfo);
-    }
-
-    private void drawPath(JSONArray stepsArray) {
-        if (routeHasBeenDrawn) {
-            for (int a = 0; a <= routeParts; a++) {
-                completeRoute[a].remove();
-                routeHasBeenDrawn = false;
+            try {
+                r = NavRoute.fromSteps(result.stepsArray);
+            } catch (Exception e) {
+                e.printStackTrace();
             }
         }
-        try {
-            int color = Color.argb(200, 25, 181, 224);
-            for (int i = 0; i < phases; i++) {
-                if (counterRouteComplexity < 30) {
-                    counterRouteComplexity++;
-                    JSONObject stepObject = stepsArray.optJSONObject(i);
-                    html_instructions[i] = stepObject.getString("html_instructions");
-
-                    JSONObject endObject = stepObject.optJSONObject("end_location");
-                    int gp2Lon = (int) (Double.parseDouble(endObject.getString("lng")) * 1E6);
-                    int gp2Lat = (int) (Double.parseDouble(endObject.getString("lat")) * 1E6);
-                    gp2Lonk[i] = gp2Lon / 1E6;
-                    gp2Latk[i] = gp2Lat / 1E6;
-
-                    JSONObject polyObject = stepObject.optJSONObject("polyline");
-                    String polyline = polyObject.getString("points");
-
-                    //Collect Polylines in String Array to draw them seperately
-                    polylineArray[i] = polyline;
-                    completeRoute[i] = map.addPolyline(new PolylineOptions().addAll(decodePoly(polylineArray[i])).width(8).color(color));
-                    routeHasBeenDrawn = true;
-                    routeParts = i;
-                }
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
+        if (r == null || r.steps.isEmpty() || nav == null) {
+            Toast.makeText(this, getResources().getString(R.string.tx_30), Toast.LENGTH_LONG).show();
+            return;
         }
+        mFirebaseAnalytics.logEvent("Route_Created_Successfully", null);
+        routeHasBeenDrawn = true;
+        uTaskIsOn = true;
+        String address = result.endAddress == null ? "" : result.endAddress;
+        String title = pendingDestName;
+        if (title == null || title.isEmpty()) title = address.split("\n")[0];
+        followMe = false;
+        nav.showRoute(r, title, address, pendingAutoStart);
+        nav.onPosition(Core.startLat, Core.startLon);
+        pendingAutoStart = false;
     }
+
+    /** What the navigation screen needs from this activity (SmartNavi 2.6). */
+    private final NavigationController.Host navHost = new NavigationController.Host() {
+        @Override public void speak(String text) {
+            if (mTts != null) mTts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "nav");
+        }
+        @Override public void vibrate() {
+            Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            if (v != null) v.vibrate(300);
+        }
+        @Override public boolean isSpeechOn() { return speechOutput; }
+        @Override public void setSpeechOn(boolean on) {
+            com.ilm.sandwich.tools.PreferencesHelper.putBoolean(GoogleMap.this, "language", on);
+            viewModel.setSpeechOutput(on);
+            speechOutput = on;
+            if (!on && mTts != null) mTts.stop();
+        }
+        @Override public boolean isVibrationOn() { return vibration; }
+        @Override public void onRouteEnded() { clearRoute(); }
+        @Override public void recenter() { setFollowOn(); }
+        @Override public void stopFollow() { setFollowOff(); }
+        @Override public void reroute() {
+            pendingAutoStart = true;
+            showRouteInfo();
+            fetchRouteAsync();
+        }
+        @Override public void onNavigationStarted() {
+            CardView sbc = findViewById(R.id.searchBarCard);
+            if (sbc != null) sbc.setVisibility(View.GONE);
+            setFollowOn();
+        }
+        @Override public void onArrived() { }
+        @Override public void onHeadingModeChanged() {
+            setFollowOn();
+        }
+        @Override public void logEvent(String name) { mFirebaseAnalytics.logEvent(name, null); }
+    };
 
 
 }

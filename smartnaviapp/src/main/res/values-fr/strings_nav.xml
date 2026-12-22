@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartNavi 2.6 navigation screen -->
+<resources>
+    <string name="nav_next_turn">Prochain virage</string>
+    <string name="nav_then">Puis</string>
+    <string name="nav_reroute">Nouvel itinéraire d\'ici</string>
+    <string name="nav_voice">Voix oui ou non</string>
+    <string name="nav_heading_up">Sens de la carte</string>
+    <string name="nav_overview">Vue de l\'itinéraire</string>
+    <string name="nav_recenter">Recentrer</string>
+    <string name="nav_start">Démarrer</string>
+    <string name="nav_steps">Étapes</string>
+    <string name="nav_end">Terminer</string>
+    <string name="nav_arrived">Vous êtes arrivé</string>
+    <string name="nav_off_route">Vous avez quitté l\'itinéraire</string>
+    <string name="nav_arrival_at">arrivée %1$s</string>
+    <string name="nav_destination">Destination</string>
+    <string name="nav_voice_on">Voix activée</string>
+    <string name="nav_voice_off">Voix désactivée</string>
+    <string name="nav_north_up">Nord en haut</string>
+    <string name="nav_heading_up_on">La carte tourne avec vous</string>
+    <string name="nav_in">Dans %1$s, %2$s</string>
+    <string name="nav_pin">Lieu marqué</string>
+    <string name="nav_arrive_step">Arrivée à destination</string>
+</resources>

@@ -16,8 +16,8 @@ android {
         minSdk 21
         targetSdk 36
         applicationId 'com.ilm.sandwich'
-        versionCode 59
-        versionName '2.5.1'
+        versionCode 60
+        versionName '2.6.0'
 
         def directionsKey = localProperties.getProperty('DIRECTIONS_API_KEY', '')
         buildConfigField 'String', 'DIRECTIONS_API_KEY', "\"${directionsKey}\""

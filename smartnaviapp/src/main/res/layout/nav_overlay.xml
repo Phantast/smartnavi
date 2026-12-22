@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartNavi 2.6: navigation screen (turn card on top, controls on the right, panel at the bottom) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/navOverlay"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clickable="false"
+    android:focusable="false">
+
+    <!-- ===== Turn card (top) ===== -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/navTurnCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:layout_marginLeft="12dp"
+        android:layout_marginRight="12dp"
+        android:layout_marginTop="8dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="@color/nav_card"
+        app:cardCornerRadius="22dp"
+        app:cardElevation="8dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/navTurnMain"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="14dp">
+
+                <FrameLayout
+                    android:id="@+id/navTurnIconTile"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:background="@drawable/nav_tile_green">
+
+                    <ImageView
+                        android:id="@+id/navTurnIcon"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/nav_next_turn"
+                        android:src="@drawable/nav_straight" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/navTurnDistance"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:includeFontPadding="false"
+                        android:textColor="@color/nav_green_light"
+                        android:textSize="30sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/navTurnText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:ellipsize="end"
+                        android:maxLines="3"
+                        android:textColor="#FFFFFF"
+                        android:textSize="18sp" />
+
+                    <TextView
+                        android:id="@+id/navTurnDetail"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:maxLines="2"
+                        android:textColor="#B3FFFFFF"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- "Then" strip: the manoeuvre right after the next one, when it comes soon -->
+            <LinearLayout
+                android:id="@+id/navThenRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/nav_card_dark"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="18dp"
+                android:paddingTop="7dp"
+                android:paddingRight="18dp"
+                android:paddingBottom="7dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nav_then"
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="15sp" />
+
+                <ImageView
+                    android:id="@+id/navThenIcon"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginLeft="8dp"
+                    android:contentDescription="@string/nav_then"
+                    android:src="@drawable/nav_straight" />
+            </LinearLayout>
+
+            <!-- Off route -->
+            <Button
+                android:id="@+id/navRerouteBtn"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginLeft="14dp"
+                android:layout_marginRight="14dp"
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/nav_pill_green"
+                android:drawableLeft="@drawable/nav_reroute"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:text="@string/nav_reroute"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <!-- ===== Round controls (right side, above the panel) ===== -->
+    <LinearLayout
+        android:id="@+id/navControls"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginRight="14dp"
+        android:gravity="end"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/navMuteBtn"
+            style="@style/NavRoundButton"
+            android:contentDescription="@string/nav_voice"
+            android:src="@drawable/nav_volume_on" />
+
+        <ImageButton
+            android:id="@+id/navCompassBtn"
+            style="@style/NavRoundButton"
+            android:contentDescription="@string/nav_heading_up"
+            android:src="@drawable/nav_compass" />
+
+        <ImageButton
+            android:id="@+id/navOverviewBtn"
+            style="@style/NavRoundButton"
+            android:contentDescription="@string/nav_overview"
+            android:src="@drawable/nav_overview" />
+
+        <Button
+            android:id="@+id/navRecenterBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/nav_pill_green"
+            android:drawableLeft="@android:drawable/ic_menu_mylocation"
+            android:drawablePadding="6dp"
+            android:elevation="4dp"
+            android:paddingLeft="14dp"
+            android:paddingRight="18dp"
+            android:text="@string/nav_recenter"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- ===== Bottom panel ===== -->
+    <LinearLayout
+        android:id="@+id/navPanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@drawable/nav_panel_bg"
+        android:clickable="true"
+        android:elevation="12dp"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <View
+            android:id="@+id/navPanelHandle"
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/nav_handle" />
+
+        <!-- Route preview: destination + Start -->
+        <LinearLayout
+            android:id="@+id/navPreview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingLeft="20dp"
+            android:paddingTop="10dp"
+            android:paddingRight="20dp"
+            android:paddingBottom="14dp">
+
+            <TextView
+                android:id="@+id/navDestName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:textColor="@color/nav_text"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/navDestAddress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/nav_text_soft"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/navPreviewSummary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/nav_green_dark"
+                android:textSize="17sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/navStartBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/nav_pill_green"
+                    android:text="@string/nav_start"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/navPreviewStepsBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="52dp"
+                    android:layout_marginLeft="10dp"
+                    android:background="@drawable/nav_pill_outline"
+                    android:paddingLeft="18dp"
+                    android:paddingRight="18dp"
+                    android:text="@string/nav_steps"
+                    android:textAllCaps="false"
+                    android:textColor="@color/nav_text"
+                    android:textSize="16sp" />
+
+                <ImageButton
+                    android:id="@+id/navPreviewCloseBtn"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:layout_marginLeft="10dp"
+                    android:background="@drawable/nav_circle_grey"
+                    android:tint="@color/nav_text"
+                    android:contentDescription="@string/nav_end"
+                    android:src="@drawable/nav_close" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- During navigation: end | time + distance + arrival | steps -->
+        <LinearLayout
+            android:id="@+id/navActive"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="16dp"
+            android:paddingTop="8dp"
+            android:paddingRight="16dp"
+            android:paddingBottom="12dp"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/navEndBtn"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="@drawable/nav_circle_red"
+                android:contentDescription="@string/nav_end"
+                android:src="@drawable/nav_close" />
+
+            <LinearLayout
+                android:id="@+id/navEtaBox"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/navEtaTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/nav_green_dark"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/navEtaSub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/nav_text_soft"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/navStepsBtn"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="@drawable/nav_circle_grey"
+                    android:tint="@color/nav_text"
+                android:contentDescription="@string/nav_steps"
+                android:src="@drawable/nav_list" />
+        </LinearLayout>
+
+        <!-- Step list (opens from the steps button) -->
+        <ListView
+            android:id="@+id/navStepList"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:divider="@color/nav_divider"
+            android:dividerHeight="1dp"
+            android:visibility="gone" />
+
+        <View
+            android:id="@+id/navPanelNavBarSpacer"
+            android:layout_width="match_parent"
+            android:layout_height="0dp" />
+    </LinearLayout>
+</FrameLayout>

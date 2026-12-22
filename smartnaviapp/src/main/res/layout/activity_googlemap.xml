@@ -189,6 +189,9 @@
         android:layout_marginRight="40dp" />
 
 
+    <!-- SmartNavi 2.6 navigation screen -->
+    <include layout="@layout/nav_overlay" />
+
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab"
         android:layout_width="wrap_content"
