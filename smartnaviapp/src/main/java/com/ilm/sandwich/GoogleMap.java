@@ -1380,10 +1380,9 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
     }
 
     private void showGPSDialog() {
-        final Dialog dialogGPS = new Dialog(GoogleMap.this);
+        final Dialog dialogGPS = com.ilm.sandwich.ui.UiStyle.dialog(GoogleMap.this,
+                R.layout.dialog3, getApplicationContext().getResources().getString(R.string.tx_44));
         if (!dialogGPS.isShowing()) {
-            dialogGPS.setContentView(R.layout.dialog3);
-            dialogGPS.setTitle(getApplicationContext().getResources().getString(R.string.tx_44));
             dialogGPS.setCanceledOnTouchOutside(false);
             dialogGPS.show();
             mFirebaseAnalytics.logEvent("GPS_Dialog_shown", null);

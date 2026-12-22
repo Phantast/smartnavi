@@ -1,47 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content">
+<!-- SmartNavi 2.6 dialog: rounded card, title, text, buttons on the right (see ui/UiStyle.dialog) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingLeft="24dp"
+    android:paddingTop="22dp"
+    android:paddingRight="16dp"
+    android:paddingBottom="14dp">
 
-    <RelativeLayout
-        android:id="@+id/rLayout2gps"
-        android:layout_width="wrap_content"
+    <TextView
+        android:id="@+id/dialogTitle"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_centerHorizontal="true">
+        android:layout_marginRight="8dp"
+        android:textColor="@color/nav_text"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/rLayout2gps"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
 
         <TextView
             android:id="@+id/dialog1textgps"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_centerHorizontal="true"
-            android:gravity="center"
-            android:padding="10dp"
-            android:paddingBottom="16dp"
+            style="@style/UiBody"
+            android:layout_marginTop="12dp"
+            android:layout_marginRight="8dp"
             android:text="@string/tx_81"
-            android:textSize="16sp" />
-    </RelativeLayout>
+            android:textColor="@color/nav_text_soft"
+            android:textSize="15sp" />
+    </LinearLayout>
 
-    <RelativeLayout
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/rLayout2gps"
-        android:layout_centerHorizontal="true">
+        android:layout_marginTop="20dp"
+        android:gravity="end|center_vertical"
+        android:orientation="horizontal">
 
         <Button
             android:id="@+id/dialogCancelgps"
+            style="@style/UiButtonText"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="125dp"
+            android:textColor="@color/nav_text_soft"
             android:text="@string/tx_35" />
 
         <Button
             android:id="@+id/dialogSettingsgps"
+            style="@style/UiButtonGreen"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignBottom="@+id/dialogCancelgps"
-            android:layout_toRightOf="@+id/dialogCancelgps"
-            android:minWidth="125dp"
+            android:layout_height="44dp"
+            android:layout_marginLeft="8dp"
+            android:paddingLeft="20dp"
+            android:paddingRight="20dp"
+            android:textSize="15sp"
             android:text="@string/tx_36" />
-    </RelativeLayout>
-
-</RelativeLayout>
+    </LinearLayout>
+</LinearLayout>

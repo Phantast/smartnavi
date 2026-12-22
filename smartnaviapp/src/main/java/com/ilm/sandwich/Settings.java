@@ -13,7 +13,6 @@ import android.view.View;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.CompoundButton.OnCheckedChangeListener;
 import android.widget.EditText;
@@ -46,11 +45,11 @@ public class Settings extends AppCompatActivity implements OnEditorActionListene
 
     static DecimalFormat df = new DecimalFormat("0");
     EditText editText;
-    CheckBox checkBoxVibration;
-    CheckBox checkBoxSatellite;
-    CheckBox checkBoxSpeech;
-    CheckBox checkBoxGPS;
-    CheckBox checkBoxExport;
+    CompoundButton checkBoxVibration;
+    CompoundButton checkBoxSatellite;
+    CompoundButton checkBoxSpeech;
+    CompoundButton checkBoxGPS;
+    CompoundButton checkBoxExport;
     private boolean metricUnits = true;
     private LocationManager mLocationManager;
     private FirebaseAnalytics mFirebaseAnalytics;
@@ -93,6 +92,7 @@ public class Settings extends AppCompatActivity implements OnEditorActionListene
 
         SharedPreferences settings = getSharedPreferences(getPackageName() + "_preferences", MODE_PRIVATE);
 
+        com.ilm.sandwich.ui.UiStyle.padBottom(findViewById(R.id.settingsContent));
         editText = findViewById(R.id.editText);
         checkBoxVibration = findViewById(R.id.checkBoxVibration);
         checkBoxSatellite = findViewById(R.id.checkBoxSatellite);
@@ -129,7 +129,7 @@ public class Settings extends AppCompatActivity implements OnEditorActionListene
         int gpsTimer = settings.getInt("gpstimer", 1);
         seekBarTimer.setEnabled(autocorrect);
         if (autocorrect) {
-            seekBarTimer.setThumb(ContextCompat.getDrawable(this, R.drawable.seek_thumb_normal));
+            seekBarTimer.setThumb(ContextCompat.getDrawable(this, R.drawable.ui_seek_thumb));
             if (gpsTimer == 0) {
                 seekBarTimer.setProgress(0);
                 timerText.setText(getApplicationContext().getResources().getString(R.string.tx_75));
@@ -142,7 +142,20 @@ public class Settings extends AppCompatActivity implements OnEditorActionListene
             }
         } else {
             timerText.setText(getApplicationContext().getResources().getString(R.string.tx_25));
+            seekBarTimer.setThumb(ContextCompat.getDrawable(this, R.drawable.ui_seek_thumb_off));
         }
+
+        // 2.6: tapping anywhere on a settings row flips its switch
+        bindRow(R.id.satellite, checkBoxSatellite);
+        bindRow(R.id.gpsEnable, checkBoxGPS);
+        bindRow(R.id.vibration, checkBoxVibration);
+        bindRow(R.id.speech, checkBoxSpeech);
+        bindRow(R.id.export, checkBoxExport);
+        findViewById(R.id.bodyheight).setOnClickListener(v -> {
+            editText.requestFocus();
+            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) imm.showSoftInput(editText, InputMethodManager.SHOW_IMPLICIT);
+        });
 
         checkBoxVibration.setOnCheckedChangeListener(this);
         checkBoxSatellite.setOnCheckedChangeListener(this);
@@ -198,6 +211,13 @@ public class Settings extends AppCompatActivity implements OnEditorActionListene
         });
     }
 
+
+    private void bindRow(int rowId, CompoundButton toggle) {
+        View row = findViewById(rowId);
+        if (row != null && toggle != null) {
+            row.setOnClickListener(v -> toggle.toggle());
+        }
+    }
 
     @Override
     public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
@@ -258,7 +278,7 @@ public class Settings extends AppCompatActivity implements OnEditorActionListene
 
             final TextView timerText = findViewById(R.id.textTimer);
             if (isChecked) {
-                seekBarTimer.setThumb(ContextCompat.getDrawable(this, R.drawable.seek_thumb_normal));
+                seekBarTimer.setThumb(ContextCompat.getDrawable(this, R.drawable.ui_seek_thumb));
                 int gpsTimer = settings.getInt("gpstimer", 1);
                 if (gpsTimer == 0) {
                     timerText.setText(getApplicationContext().getResources().getString(R.string.tx_75));
@@ -276,6 +296,7 @@ public class Settings extends AppCompatActivity implements OnEditorActionListene
 
             } else {
                 timerText.setText(getApplicationContext().getResources().getString(R.string.tx_25));
+                seekBarTimer.setThumb(ContextCompat.getDrawable(this, R.drawable.ui_seek_thumb_off));
             }
 
             //Here AutoCorrect is enabled/disabled, IF is has been changed in the activity_settings

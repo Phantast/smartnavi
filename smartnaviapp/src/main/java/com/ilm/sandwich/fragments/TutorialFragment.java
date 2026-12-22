@@ -50,6 +50,8 @@ public class TutorialFragment extends Fragment {
     public void onViewCreated(View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         fragmentView = view;
+        // 2.6: keep the card clear of the status bar and the navigation bar
+        com.ilm.sandwich.ui.UiStyle.padSystemBars(view);
 
         // Obtain the FirebaseAnalytics instance.
         mFirebaseAnalytics = FirebaseAnalytics.getInstance(view.getContext());
@@ -121,7 +123,7 @@ public class TutorialFragment extends Fragment {
         String stepLengthString = settings.getString("step_length", null);
         Spinner spinner = view.findViewById(R.id.tutorialSpinner);
         // Create an ArrayAdapter using the string array and a default spinner layout
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(this.getActivity(), R.array.dimension, android.R.layout.simple_spinner_item);
+        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(this.getActivity(), R.array.dimension, R.layout.ui_spinner_item);
         // Specify the layout to use when the list of choices appears
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         // Apply the adapter to the spinner

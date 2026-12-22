@@ -1,93 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SmartNavi 2.6 Background service: picture card, explanation, one big green button -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#ffffff">
+    android:background="@color/ui_page_bg"
+    android:orientation="vertical">
 
     <include layout="@layout/custom_topbar" />
 
-    <RelativeLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
-        <RelativeLayout
+        <LinearLayout
             android:id="@+id/text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
-            android:background="#ffffff"
-            android:focusable="true"
-            android:focusableInTouchMode="true">
+            android:orientation="vertical"
+            android:paddingLeft="16dp"
+            android:paddingTop="16dp"
+            android:paddingRight="16dp"
+            android:paddingBottom="16dp">
 
-            <ImageView
-                android:id="@+id/imageView1"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentTop="true"
-                android:layout_centerHorizontal="true"
-                android:layout_marginLeft="25dp"
-                android:layout_marginRight="25dp"
-                android:layout_marginTop="5dp"
-                android:src="@drawable/hintergrunddienst" />
+            <LinearLayout
+                style="@style/UiCard"
+                android:paddingLeft="12dp"
+                android:paddingTop="20dp"
+                android:paddingRight="12dp"
+                android:paddingBottom="20dp">
 
-            <TextView
-                android:id="@+id/text95"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/imageView1"
-                android:layout_marginLeft="12dp"
-                android:layout_marginRight="10dp"
-                android:layout_marginTop="10dp"
-                android:paddingBottom="0dp"
-                android:shadowColor="#FFFFFF"
-                android:shadowDx="0"
-                android:shadowDy="2"
-                android:shadowRadius="0.1"
-                android:text="@string/tx_67"
-                android:textColor="#4d4d4d"
-                android:textSize="16dp" />
+                <ImageView
+                    android:id="@+id/imageView1"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:adjustViewBounds="true"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/hintergrunddienst" />
+            </LinearLayout>
 
-            <TextView
-                android:id="@+id/text96"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/text95"
-                android:layout_marginBottom="10dp"
-                android:layout_marginLeft="12dp"
-                android:layout_marginRight="10dp"
-                android:layout_marginTop="10dp"
-                android:paddingBottom="10dp"
-                android:shadowColor="#FFFFFF"
-                android:shadowDx="0"
-                android:shadowDy="2"
-                android:shadowRadius="0.1"
-                android:text="@string/tx_68"
-                android:textColor="#4d4d4d"
-                android:textSize="16dp" />
+            <LinearLayout
+                style="@style/UiCard"
+                android:layout_marginTop="12dp"
+                android:padding="18dp">
 
-        </RelativeLayout>
+                <TextView
+                    android:id="@+id/text95"
+                    style="@style/UiBody"
+                    android:text="@string/tx_67"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
 
-        <RelativeLayout
-            android:id="@+id/buttonField"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_below="@+id/text"
-            android:layout_marginTop="1dp"
-            android:background="#ffffff"
-            android:focusable="true"
-            android:focusableInTouchMode="true"
-            android:gravity="center_horizontal">
+                <TextView
+                    android:id="@+id/text96"
+                    style="@style/UiBody"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/tx_68"
+                    android:textColor="@color/nav_text_soft" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
 
-            <Button
-                android:id="@+id/button1"
-                style="@style/buttonText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/button"
-                android:padding="5dp" />
-        </RelativeLayout>
+    <!-- Button stays at the bottom, easy to reach with the thumb -->
+    <FrameLayout
+        android:id="@+id/buttonField"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/ui_card"
+        android:elevation="8dp"
+        android:paddingLeft="16dp"
+        android:paddingTop="12dp"
+        android:paddingRight="16dp"
+        android:paddingBottom="16dp">
 
-    </RelativeLayout>
+        <Button
+            android:id="@+id/button1"
+            style="@style/UiButtonGreen"
+            android:layout_width="match_parent" />
+    </FrameLayout>
 </LinearLayout>

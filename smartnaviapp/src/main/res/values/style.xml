@@ -9,6 +9,10 @@
     <!-- Secondary screens: dark top bar extends behind status bar, so use light (white) icons -->
     <style name="AppTheme.Light" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:windowLightStatusBar">false</item>
+        <!-- 2.6: switches, cursor, seek bars and links in the brand green -->
+        <item name="colorAccent">@color/nav_green</item>
+        <item name="colorControlActivated">@color/nav_green</item>
+        <item name="android:windowBackground">@color/ui_page_bg</item>
     </style>
 
     <style name="AudioFileInfoOverlayText">

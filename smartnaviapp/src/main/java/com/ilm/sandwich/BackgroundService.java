@@ -256,6 +256,7 @@ public class BackgroundService extends AppCompatActivity {
         });
 
         serviceButton = findViewById(R.id.button1);
+        com.ilm.sandwich.ui.UiStyle.padBottom(findViewById(R.id.buttonField));
         serviceButton.setOnClickListener(v -> {
             if (shouldStart) {
                 startWithPermissionCheck();
@@ -328,9 +329,8 @@ public class BackgroundService extends AppCompatActivity {
                     Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0);
             if (devSettingsEnabled == 1) {
                 mFirebaseAnalytics.logEvent("BackgroundService_Start_Err_DevEnabled", null);
-                final Dialog dialog1 = new Dialog(BackgroundService.this);
-                dialog1.setContentView(R.layout.dialog1);
-                dialog1.setTitle(getResources().getString(R.string.tx_44));
+                final Dialog dialog1 = com.ilm.sandwich.ui.UiStyle.dialog(BackgroundService.this,
+                        R.layout.dialog1, getResources().getString(R.string.tx_44));
                 dialog1.setCancelable(true);
                 dialog1.show();
 
@@ -348,9 +348,8 @@ public class BackgroundService extends AppCompatActivity {
                 });
             } else {
                 mFirebaseAnalytics.logEvent("BackgroundService_Start_Err_DevDisabled", null);
-                final Dialog dialog2 = new Dialog(BackgroundService.this);
-                dialog2.setContentView(R.layout.dialog2);
-                dialog2.setTitle(getResources().getString(R.string.tx_104));
+                final Dialog dialog2 = com.ilm.sandwich.ui.UiStyle.dialog(BackgroundService.this,
+                        R.layout.dialog2, getResources().getString(R.string.tx_104));
                 dialog2.setCancelable(true);
                 dialog2.show();
 

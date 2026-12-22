@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SmartNavi 2.6 About: dark hero with logo + version, then white cards -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/ui_page_bg">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -11,209 +13,162 @@
         <include layout="@layout/custom_topbar" />
 
         <ScrollView
-            android:layout_width="fill_parent"
-            android:layout_height="fill_parent"
-            android:orientation="vertical">
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
 
-            <RelativeLayout
-                android:layout_width="fill_parent"
-                android:layout_height="fill_parent"
-                android:background="#FFFFFF">
+            <LinearLayout
+                android:id="@+id/infoContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="24dp">
 
-                <RelativeLayout
+                <!-- Hero -->
+                <LinearLayout
                     android:id="@+id/header"
                     android:layout_width="match_parent"
-                    android:layout_height="115dp"
-                    android:background="#333333"
-                    android:focusable="true"
-                    android:focusableInTouchMode="true"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/ui_hero"
+                    android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    android:padding="10dp">
+                    android:paddingTop="20dp"
+                    android:paddingBottom="28dp">
 
-                    <ImageView
-                        android:id="@+id/icon"
+                    <FrameLayout
+                        android:layout_width="96dp"
+                        android:layout_height="96dp"
+                        android:background="@drawable/ui_icon_ring">
+
+                        <ImageView
+                            android:id="@+id/icon"
+                            android:layout_width="72dp"
+                            android:layout_height="72dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="SmartNavi"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_launcher" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:id="@+id/textueber"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_centerHorizontal="true"
-                        android:contentDescription="image"
-                        android:gravity="center_vertical|center_horizontal"
-                        android:scaleType="center"
-                        android:src="@drawable/ic_launcher" />
-
-                    <RelativeLayout
-                        android:id="@+id/textueber"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/icon"
-                        android:layout_centerHorizontal="true"
-                        android:layout_marginBottom="5dp"
-                        android:layout_marginTop="5dp"
-                        android:gravity="center_vertical|center_horizontal">
+                        android:layout_marginTop="14dp"
+                        android:orientation="horizontal">
 
                         <TextView
                             android:id="@+id/textueber1"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:shadowColor="#000000"
-                            android:shadowDx="0"
-                            android:shadowDy="-2"
-                            android:shadowRadius="0.1"
+                            android:letterSpacing="0.06"
                             android:text="SMART"
                             android:textColor="#FFFFFF"
-                            android:textSize="18sp"
+                            android:textSize="26sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/textueber2"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_toRightOf="@+id/textueber1"
-                            android:shadowColor="#000000"
-                            android:shadowDx="0"
-                            android:shadowDy="-2"
-                            android:shadowRadius="0.1"
+                            android:letterSpacing="0.06"
                             android:text="NAVI"
-                            android:textColor="#a6e03c"
-                            android:textSize="18sp"
+                            android:textColor="@color/nav_green_light"
+                            android:textSize="26sp"
                             android:textStyle="bold" />
-                    </RelativeLayout>
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/versionName"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:layout_alignParentBottom="true"
-                        android:layout_below="@+id/textueber"
-                        android:gravity="center_horizontal"
-                        android:shadowColor="#000000"
-                        android:shadowDx="0"
-                        android:shadowDy="-2"
-                        android:shadowRadius="0.1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/ui_pill_dark"
+                        android:paddingLeft="12dp"
+                        android:paddingTop="4dp"
+                        android:paddingRight="12dp"
+                        android:paddingBottom="4dp"
                         android:textColor="#FFFFFF"
-                        android:textSize="10sp" />
+                        android:textSize="13sp" />
+                </LinearLayout>
 
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:id="@+id/info"
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_below="@+id/header"
-                    android:background="#f5f5f5"
-                    android:focusable="true"
-                    android:focusableInTouchMode="true"
+                    android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="10dp">
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp">
 
-                    <TextView
-                        android:id="@+id/text"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical|center_horizontal"
-                        android:paddingBottom="20dp"
-                        android:shadowColor="#FFFFFF"
-                        android:shadowDx="0"
-                        android:shadowDy="2"
-                        android:shadowRadius="0.1"
-                        android:text="@string/tx_07"
-                        android:textColor="#4d4d4d"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                    <!-- What SmartNavi is + contact -->
+                    <LinearLayout
+                        android:id="@+id/info"
+                        style="@style/UiCard"
+                        android:layout_marginTop="16dp"
+                        android:padding="18dp">
 
-                    <TextView
-                        android:id="@+id/text2"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/text"
-                        android:autoLink="email"
-                        android:gravity="center_vertical|center_horizontal"
-                        android:shadowColor="#FFFFFF"
-                        android:shadowDx="0"
-                        android:shadowDy="2"
-                        android:shadowRadius="0.1"
-                        android:text="@string/tx_09"
-                        android:textColor="#4d4d4d"
-                        android:textColorLink="#86b530"
-                        android:textSize="13sp" />
+                        <TextView
+                            android:id="@+id/text"
+                            style="@style/UiBody"
+                            android:text="@string/tx_07"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
 
-                    <TextView
-                        android:id="@+id/text8"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/text2"
-                        android:autoLink="web"
-                        android:gravity="center_vertical|center_horizontal"
-                        android:shadowColor="#FFFFFF"
-                        android:shadowDx="0"
-                        android:shadowDy="2"
-                        android:shadowRadius="0.1"
-                        android:text="@string/tx_19"
-                        android:textColor="#4d4d4d"
-                        android:textColorLink="#86b530"
-                        android:textSize="13sp" />
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginTop="14dp"
+                            android:layout_marginBottom="14dp"
+                            android:background="@color/nav_divider" />
 
-                </RelativeLayout>
+                        <TextView
+                            android:id="@+id/text2"
+                            style="@style/UiBody"
+                            android:autoLink="email"
+                            android:text="@string/tx_09" />
 
-                <RelativeLayout
-                    android:id="@+id/howto"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_below="@+id/info"
-                    android:layout_marginTop="1dp"
-                    android:background="#f5f5f5"
-                    android:focusable="true"
-                    android:focusableInTouchMode="true"
-                    android:orientation="vertical"
-                    android:padding="10dp">
+                        <TextView
+                            android:id="@+id/text8"
+                            style="@style/UiBody"
+                            android:layout_marginTop="12dp"
+                            android:autoLink="web"
+                            android:text="@string/tx_19" />
+                    </LinearLayout>
 
-                    <TextView
-                        android:id="@+id/text3"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical|center_horizontal"
-                        android:paddingBottom="3dp"
-                        android:paddingTop="10dp"
-                        android:shadowColor="#FFFFFF"
-                        android:shadowDx="0"
-                        android:shadowDy="2"
-                        android:shadowRadius="0.1"
-                        android:text="@string/tx_08"
-                        android:textColor="#4d4d4d"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+                    <!-- How it works -->
+                    <LinearLayout
+                        android:id="@+id/howto"
+                        style="@style/UiCard"
+                        android:layout_marginTop="12dp"
+                        android:padding="18dp">
 
-                    <TextView
-                        android:id="@+id/text7"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/text3"
-                        android:gravity="center_vertical|center_horizontal"
-                        android:shadowColor="#FFFFFF"
-                        android:shadowDx="0"
-                        android:shadowDy="2"
-                        android:shadowRadius="0.1"
-                        android:text="@string/tx_41"
-                        android:textColor="#4d4d4d"
-                        android:textSize="12sp" />
+                        <TextView
+                            android:id="@+id/text3"
+                            style="@style/UiRowTitle"
+                            android:text="@string/tx_08" />
 
-                    <TextView
-                        android:id="@+id/privacLinkInfo"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/text7"
-                        android:layout_marginTop="20dp"
-                        android:autoLink="web"
-                        android:gravity="center_vertical|center_horizontal"
-                        android:shadowColor="#FFFFFF"
-                        android:shadowDx="0"
-                        android:shadowDy="2"
-                        android:shadowRadius="0.1"
-                        android:text="@string/tx_102"
-                        android:textColor="#4d4d4d"
-                        android:textColorLink="#86b530"
-                        android:textSize="13sp" />
-                </RelativeLayout>
-            </RelativeLayout>
+                        <TextView
+                            android:id="@+id/text7"
+                            style="@style/UiBody"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/tx_41"
+                            android:textColor="@color/nav_text_soft"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <!-- Privacy -->
+                    <LinearLayout
+                        style="@style/UiCard"
+                        android:layout_marginTop="12dp"
+                        android:padding="18dp">
+
+                        <TextView
+                            android:id="@+id/privacLinkInfo"
+                            style="@style/UiBody"
+                            android:autoLink="web"
+                            android:text="@string/tx_102" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
         </ScrollView>
     </LinearLayout>
 

@@ -2,10 +2,12 @@ package com.ilm.sandwich;
 
 import android.os.Bundle;
 import android.view.View;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.ImageButton;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -44,6 +46,16 @@ public class Webview extends AppCompatActivity {
 
         webview = findViewById(R.id.webView);
         webview.setWebViewClient(new WebViewClient());
+        com.ilm.sandwich.ui.UiStyle.padBottom(findViewById(R.id.webFrame));
+        // 2.6: thin green loading line under the top bar
+        final ProgressBar progress = findViewById(R.id.webProgress);
+        webview.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView view, int newProgress) {
+                progress.setProgress(newProgress);
+                progress.setVisibility(newProgress >= 100 ? View.GONE : View.VISIBLE);
+            }
+        });
         WebSettings webSettings = webview.getSettings();
         webSettings.setJavaScriptEnabled(true);
         // Keep the page and its scroll position on rotation / config change (GitHub issue #27)

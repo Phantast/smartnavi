@@ -1,518 +1,267 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SmartNavi 2.6 Settings: grouped white cards on a light page (same look as the nav screen) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#f5f5f5">
+    android:background="@color/ui_page_bg"
+    android:orientation="vertical">
 
     <include layout="@layout/custom_topbar" />
 
     <ScrollView
+        android:id="@+id/settingsScroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#f5f5f5">
+        android:clipToPadding="false"
+        android:fillViewport="true">
 
-        <RelativeLayout
+        <LinearLayout
+            android:id="@+id/settingsContent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#FFFFFF">
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:orientation="vertical"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
+            android:paddingBottom="24dp">
 
-            <RelativeLayout
-                android:id="@+id/generalBar"
-                android:layout_width="wrap_content"
-                android:layout_height="25dp"
-                android:background="#333333"
-                android:focusable="true"
-                android:focusableInTouchMode="true">
+        <!-- GENERAL: body height -->
+        <TextView
+            style="@style/UiSectionTitle"
+            android:text="@string/tx_54" />
 
-                <TextView
-                    android:layout_width="fill_parent"
-                    android:layout_height="fill_parent"
-                    android:layout_alignParentLeft="true"
-                    android:layout_alignParentTop="true"
-                    android:paddingLeft="10dp"
-                    android:paddingTop="4dp"
-                    android:shadowColor="#000000"
-                    android:shadowDx="0"
-                    android:shadowDy="-2"
-                    android:shadowRadius="0.1"
-                    android:text="@string/tx_54"
-                    android:textColor="#FFFFFF"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-            </RelativeLayout>
+        <LinearLayout style="@style/UiCard">
 
-            <!-- Body height -->
-
-            <RelativeLayout
+            <LinearLayout
                 android:id="@+id/bodyheight"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/generalBar"
-                android:layout_marginTop="1dp"
-                android:background="#f5f5f5"
-                android:focusable="true"
-                android:focusableInTouchMode="true"
-                android:paddingBottom="3dp"
-                android:paddingTop="3dp">
+                style="@style/UiRow">
 
-                <TextView
-                    android:id="@+id/textView1"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentLeft="true"
-                    android:layout_marginTop="5dp"
-                    android:paddingLeft="10dp"
-                    android:shadowColor="#FFFFFF"
-                    android:shadowDx="0"
-                    android:shadowDy="2"
-                    android:shadowRadius="0.1"
-                    android:text="@string/tx_51"
-                    android:textAppearance="?android:attr/textAppearanceMedium"
-                    android:textColor="#4d4d4d"
-                    android:textStyle="bold" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/textView2"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentLeft="true"
-                    android:layout_below="@+id/textView1"
-                    android:layout_marginBottom="5dp"
-                    android:layout_marginLeft="10dp"
-                    android:layout_toLeftOf="@+id/editText"
-                    android:shadowColor="#FFFFFF"
-                    android:shadowDx="0"
-                    android:shadowDy="2"
-                    android:shadowRadius="0.1"
-                    android:text="@string/tx_52"
-                    android:textColor="#4d4d4d"
-                    android:textSize="12sp" />
+                    <TextView
+                        android:id="@+id/textView1"
+                        style="@style/UiRowTitle"
+                        android:text="@string/tx_51" />
+
+                    <TextView
+                        android:id="@+id/textView2"
+                        style="@style/UiRowText"
+                        android:text="@string/tx_52" />
+                </LinearLayout>
 
                 <EditText
                     android:id="@+id/editText"
                     android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:layout_alignBottom="@+id/textView2"
-                    android:layout_alignParentRight="true"
-                    android:layout_marginLeft="0dp"
-                    android:layout_marginRight="5dp"
-                    android:layout_marginTop="10dp"
-                    android:background="@drawable/edittxt"
+                    android:layout_height="48dp"
+                    android:layout_marginLeft="12dp"
+                    android:background="@drawable/ui_input"
                     android:gravity="center"
+                    android:imeOptions="actionDone"
                     android:inputType="number"
-                    android:minWidth="60dp"
-                    android:shadowColor="#FFFFFF"
-                    android:shadowDx="0"
-                    android:shadowDy="2"
-                    android:shadowRadius="0.1"
-                    android:textColor="#86b530"
+                    android:minWidth="76dp"
+                    android:paddingLeft="12dp"
+                    android:paddingRight="12dp"
+                    android:textColor="@color/nav_green_dark"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
-            </RelativeLayout>
+            </LinearLayout>
+        </LinearLayout>
 
-            <!-- Map Settings -->
+        <!-- MAPS -->
+        <TextView
+            style="@style/UiSectionTitle"
+            android:text="Maps" />
 
-            <RelativeLayout
-                android:id="@+id/mapSettingsBar"
-                android:layout_width="wrap_content"
-                android:layout_height="25dp"
-                android:layout_below="@+id/bodyheight"
-                android:layout_marginTop="1dp"
-                android:background="#333333"
-                android:focusable="true"
-                android:focusableInTouchMode="true">
+        <LinearLayout style="@style/UiCard">
 
-                <TextView
-                    android:layout_width="fill_parent"
-                    android:layout_height="fill_parent"
-                    android:layout_alignParentLeft="true"
-                    android:layout_alignParentTop="true"
-                    android:paddingLeft="10dp"
-                    android:paddingTop="4dp"
-                    android:shadowColor="#000000"
-                    android:shadowDx="0"
-                    android:shadowDy="-2"
-                    android:shadowRadius="0.1"
-                    android:text="Maps"
-                    android:textColor="#FFFFFF"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-            </RelativeLayout>
-
-            <!-- Satellite View -->
-
-            <RelativeLayout
+            <LinearLayout
                 android:id="@+id/satellite"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/mapSettingsBar"
-                android:layout_marginTop="1dp"
-                android:background="#f5f5f5"
-                android:focusable="true"
-                android:focusableInTouchMode="true"
-                android:paddingBottom="3dp"
-                android:paddingTop="3dp">
+                style="@style/UiRow">
 
                 <TextView
                     android:id="@+id/sateliteText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentLeft="true"
-                    android:layout_marginTop="10dp"
-                    android:paddingLeft="10dp"
-                    android:shadowColor="#FFFFFF"
-                    android:shadowDx="0"
-                    android:shadowDy="2"
-                    android:shadowRadius="0.1"
-                    android:text="@string/tx_56"
-                    android:textAppearance="?android:attr/textAppearanceMedium"
-                    android:textColor="#4d4d4d"
-                    android:textStyle="bold" />
+                    style="@style/UiRowTitle"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="@string/tx_56" />
 
-                <CheckBox
+                <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/checkBoxSatellite"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentRight="true"
-                    android:layout_marginBottom="5dp"
-                    android:layout_marginRight="5dp"
-                    android:layout_marginTop="10dp"
-                    android:button="@drawable/custom_checkbox" />
-            </RelativeLayout>
+                    android:layout_marginLeft="12dp" />
+            </LinearLayout>
+        </LinearLayout>
 
-            <!-- GPS Korrektur -->
+        <!-- AUTOCORRECT -->
+        <TextView
+            android:id="@+id/gpscorrect"
+            style="@style/UiSectionTitle"
+            android:text="@string/tx_63" />
 
-            <RelativeLayout
-                android:id="@+id/gpsCorrection"
-                android:layout_width="wrap_content"
-                android:layout_height="25dp"
-                android:layout_below="@+id/satellite"
-                android:layout_marginTop="1dp"
-                android:background="#333333"
-                android:focusable="true"
-                android:focusableInTouchMode="true">
-
-                <TextView
-                    android:id="@+id/gpscorrect"
-                    android:layout_width="fill_parent"
-                    android:layout_height="fill_parent"
-                    android:layout_alignParentLeft="true"
-                    android:layout_alignParentTop="true"
-                    android:paddingLeft="10dp"
-                    android:paddingTop="4dp"
-                    android:shadowColor="#000000"
-                    android:shadowDx="0"
-                    android:shadowDy="-2"
-                    android:shadowRadius="0.1"
-                    android:text="@string/tx_63"
-                    android:textColor="#FFFFFF"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-            </RelativeLayout>
-
-            <!-- GPSEnable -->
-
-            <RelativeLayout
+        <LinearLayout style="@style/UiCard">
+            <LinearLayout
                 android:id="@+id/gpsEnable"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/gpsCorrection"
-                android:layout_marginTop="1dp"
-                android:background="#f5f5f5"
-                android:focusable="true"
-                android:focusableInTouchMode="true"
-                android:paddingBottom="3dp"
-                android:paddingTop="3dp">
+                style="@style/UiRow">
 
-                <TextView
-                    android:id="@+id/textGpsEnable"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentLeft="true"
-                    android:layout_marginTop="5dp"
-                    android:paddingLeft="10dp"
-                    android:shadowColor="#FFFFFF"
-                    android:shadowDx="0"
-                    android:shadowDy="2"
-                    android:shadowRadius="0.1"
-                    android:text="@string/tx_66"
-                    android:textAppearance="?android:attr/textAppearanceMedium"
-                    android:textColor="#4d4d4d"
-                    android:textStyle="bold" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/textGpsEnableBelow"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentLeft="true"
-                    android:layout_below="@+id/textGpsEnable"
-                    android:layout_toLeftOf="@+id/checkBoxGPS"
-                    android:paddingBottom="5dp"
-                    android:paddingLeft="10dp"
-                    android:shadowColor="#FFFFFF"
-                    android:shadowDx="0"
-                    android:shadowDy="2"
-                    android:shadowRadius="0.1"
-                    android:text="@string/tx_85"
-                    android:textColor="#4d4d4d"
-                    android:textSize="12sp" />
+                    <TextView
+                        android:id="@+id/textGpsEnable"
+                        style="@style/UiRowTitle"
+                        android:text="@string/tx_66" />
 
-                <CheckBox
+                    <TextView
+                        android:id="@+id/textGpsEnableBelow"
+                        style="@style/UiRowText"
+                        android:text="@string/tx_85" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/checkBoxGPS"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignBottom="@+id/textGpsEnableBelow"
-                    android:layout_alignParentRight="true"
-                    android:layout_marginBottom="10dp"
-                    android:layout_marginRight="5dp"
-                    android:button="@drawable/custom_checkbox" />
-            </RelativeLayout>
+                    android:layout_marginLeft="12dp" />
+            </LinearLayout>
 
-            <!-- Timer -->
+            <View style="@style/UiDivider" />
 
-            <RelativeLayout
+            <LinearLayout
                 android:id="@+id/timer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_below="@+id/gpsEnable"
-                android:layout_marginTop="1dp"
-                android:background="#f5f5f5"
-                android:focusable="true"
-                android:focusableInTouchMode="true"
-                android:paddingBottom="3dp"
-                android:paddingTop="3dp">
+                android:orientation="vertical"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="14dp">
 
                 <TextView
                     android:id="@+id/textTimer"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentLeft="true"
-                    android:paddingBottom="5dp"
-                    android:paddingLeft="10dp"
-                    android:shadowColor="#FFFFFF"
-                    android:shadowDx="0"
-                    android:shadowDy="2"
-                    android:shadowRadius="0.1"
-                    android:text=""
-                    android:textColor="#4d4d4d" />
-                <!-- android:layout_below="@+id/checkBoxGPS" -->
+                    style="@style/UiRowText"
+                    android:layout_marginTop="0dp"
+                    android:textColor="@color/nav_text"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
                 <SeekBar
                     android:id="@+id/seekBarTimer"
                     android:layout_width="match_parent"
-                    android:layout_height="32dp"
-                    android:layout_below="@+id/textTimer"
-                    android:layout_marginLeft="50dp"
-                    android:layout_marginRight="50dp"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="4dp"
                     android:max="2"
+                    android:paddingLeft="12dp"
+                    android:paddingRight="12dp"
                     android:progress="1"
-                    android:progressBackgroundTint="@color/ColorPrimaryDark"
-                    android:progressTint="#86b530" />
-            </RelativeLayout>
+                    android:progressBackgroundTint="@color/nav_divider_strong"
+                    android:progressTint="@color/nav_green"
+                    android:thumb="@drawable/ui_seek_thumb_off" />
+            </LinearLayout>
+        </LinearLayout>
 
-            <!-- Miscellaneous -->
+        <!-- MISCELLANEOUS -->
+        <TextView
+            style="@style/UiSectionTitle"
+            android:text="@string/tx_71" />
 
-            <RelativeLayout
-                android:id="@+id/miscellaneous"
-                android:layout_width="wrap_content"
-                android:layout_height="25dp"
-                android:layout_below="@+id/timer"
-                android:background="#333333"
-                android:focusable="true"
-                android:focusableInTouchMode="true">
-
-                <TextView
-                    android:layout_width="fill_parent"
-                    android:layout_height="fill_parent"
-                    android:layout_alignParentLeft="true"
-                    android:layout_alignParentTop="true"
-                    android:paddingLeft="10dp"
-                    android:paddingTop="4dp"
-                    android:shadowColor="#000000"
-                    android:shadowDx="0"
-                    android:shadowDy="-2"
-                    android:shadowRadius="0.1"
-                    android:text="@string/tx_71"
-                    android:textColor="#FFFFFF"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-            </RelativeLayout>
-
-            <!-- Vibration -->
-
-            <RelativeLayout
+        <LinearLayout style="@style/UiCard">
+            <LinearLayout
                 android:id="@+id/vibration"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/miscellaneous"
-                android:layout_marginTop="1dp"
-                android:background="#f5f5f5"
-                android:focusable="true"
-                android:focusableInTouchMode="true"
-                android:paddingBottom="3dp"
-                android:paddingTop="3dp">
+                style="@style/UiRow">
 
-                <TextView
-                    android:id="@+id/textView3"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentLeft="true"
-                    android:layout_marginTop="5dp"
-                    android:paddingLeft="10dp"
-                    android:shadowColor="#FFFFFF"
-                    android:shadowDx="0"
-                    android:shadowDy="2"
-                    android:shadowRadius="0.1"
-                    android:text="@string/tx_55"
-                    android:textAppearance="?android:attr/textAppearanceMedium"
-                    android:textColor="#4d4d4d"
-                    android:textStyle="bold" />
-                <!-- android:layout_below="@+id/textView2" -->
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/textView4"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentLeft="true"
-                    android:layout_below="@+id/textView3"
-                    android:layout_toLeftOf="@+id/checkBoxVibration"
-                    android:paddingBottom="5dp"
-                    android:paddingLeft="10dp"
-                    android:shadowColor="#FFFFFF"
-                    android:shadowDx="0"
-                    android:shadowDy="2"
-                    android:shadowRadius="0.1"
-                    android:text="@string/tx_58"
-                    android:textColor="#4d4d4d"
-                    android:textSize="12sp" />
+                    <TextView
+                        android:id="@+id/textView3"
+                        style="@style/UiRowTitle"
+                        android:text="@string/tx_55" />
 
-                <CheckBox
+                    <TextView
+                        android:id="@+id/textView4"
+                        style="@style/UiRowText"
+                        android:text="@string/tx_58" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/checkBoxVibration"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignBottom="@+id/textView4"
-                    android:layout_alignParentRight="true"
-                    android:layout_marginBottom="10dp"
-                    android:layout_marginRight="5dp"
-                    android:button="@drawable/custom_checkbox" />
-            </RelativeLayout>
+                    android:layout_marginLeft="12dp" />
+            </LinearLayout>
 
-            <!-- Sprachausgabe -->
+            <View style="@style/UiDivider" />
 
-            <RelativeLayout
+            <LinearLayout
                 android:id="@+id/speech"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/vibration"
-                android:layout_marginTop="1dp"
-                android:background="#f5f5f5"
-                android:focusable="true"
-                android:focusableInTouchMode="true"
-                android:paddingBottom="3dp"
-                android:paddingTop="3dp">
+                style="@style/UiRow">
 
-                <TextView
-                    android:id="@+id/speechText"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentLeft="true"
-                    android:layout_marginTop="5dp"
-                    android:paddingLeft="10dp"
-                    android:shadowColor="#FFFFFF"
-                    android:shadowDx="0"
-                    android:shadowDy="2"
-                    android:shadowRadius="0.1"
-                    android:text="@string/tx_57"
-                    android:textAppearance="?android:attr/textAppearanceMedium"
-                    android:textColor="#4d4d4d"
-                    android:textStyle="bold" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/speechTextBelow"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentLeft="true"
-                    android:layout_below="@+id/speechText"
-                    android:layout_toLeftOf="@+id/checkBoxSpeech"
-                    android:paddingBottom="5dp"
-                    android:paddingLeft="10dp"
-                    android:shadowColor="#FFFFFF"
-                    android:shadowDx="0"
-                    android:shadowDy="2"
-                    android:shadowRadius="0.1"
-                    android:text="@string/tx_84"
-                    android:textColor="#4d4d4d"
-                    android:textSize="12sp" />
+                    <TextView
+                        android:id="@+id/speechText"
+                        style="@style/UiRowTitle"
+                        android:text="@string/tx_57" />
 
-                <CheckBox
+                    <TextView
+                        android:id="@+id/speechTextBelow"
+                        style="@style/UiRowText"
+                        android:text="@string/tx_84" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/checkBoxSpeech"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignBottom="@+id/speechTextBelow"
-                    android:layout_alignParentRight="true"
-                    android:layout_marginBottom="10dp"
-                    android:layout_marginRight="5dp"
-                    android:button="@drawable/custom_checkbox" />
-            </RelativeLayout>
+                    android:layout_marginLeft="12dp" />
+            </LinearLayout>
 
-            <!-- Export -->
+            <View style="@style/UiDivider" />
 
-            <RelativeLayout
+            <LinearLayout
                 android:id="@+id/export"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/speech"
-                android:layout_marginTop="1dp"
-                android:background="#f5f5f5"
-                android:focusable="true"
-                android:focusableInTouchMode="true"
-                android:paddingBottom="3dp"
-                android:paddingTop="3dp">
+                style="@style/UiRow">
 
-                <TextView
-                    android:id="@+id/textView7"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentLeft="true"
-                    android:layout_marginTop="5dp"
-                    android:paddingLeft="10dp"
-                    android:shadowColor="#FFFFFF"
-                    android:shadowDx="0"
-                    android:shadowDy="2"
-                    android:shadowRadius="0.1"
-                    android:text="@string/tx_60"
-                    android:textAppearance="?android:attr/textAppearanceMedium"
-                    android:textColor="#4d4d4d"
-                    android:textStyle="bold" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/textView8"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentLeft="true"
-                    android:layout_below="@+id/textView7"
-                    android:layout_toLeftOf="@+id/checkBoxExport"
-                    android:paddingBottom="5dp"
-                    android:paddingLeft="10dp"
-                    android:shadowColor="#FFFFFF"
-                    android:shadowDx="0"
-                    android:shadowDy="2"
-                    android:shadowRadius="0.1"
-                    android:text="@string/tx_59"
-                    android:textColor="#4d4d4d"
-                    android:textSize="12sp" />
+                    <TextView
+                        android:id="@+id/textView7"
+                        style="@style/UiRowTitle"
+                        android:text="@string/tx_60" />
 
-                <CheckBox
+                    <TextView
+                        android:id="@+id/textView8"
+                        style="@style/UiRowText"
+                        android:text="@string/tx_59" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/checkBoxExport"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignBottom="@+id/textView8"
-                    android:layout_alignParentRight="true"
-                    android:layout_marginBottom="10dp"
-                    android:layout_marginRight="5dp"
-                    android:button="@drawable/custom_checkbox" />
-            </RelativeLayout>
-
-        </RelativeLayout>
+                    android:layout_marginLeft="12dp" />
+            </LinearLayout>
+        </LinearLayout>
+        </LinearLayout>
     </ScrollView>
 </LinearLayout>

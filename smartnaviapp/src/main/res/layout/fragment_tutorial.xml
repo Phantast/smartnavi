@@ -1,585 +1,421 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartNavi 2.6 tutorial: dimmed map, one rounded card in the middle (welcome, then how it works).
+     The text ids stay the same: TutorialFragment fills some of them from Firebase Remote Config. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/tutorialRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/ui_scrim"
+    android:clickable="true"
     android:elevation="10dp"
+    android:focusable="true"
+    android:paddingTop="24dp"
+    android:paddingBottom="16dp"
     tools:context=".fragments.TutorialFragment">
 
-    <!-- TutorialFragment -->
-    <!-- TutorialFragment -->
-    <!-- TutorialFragment -->
-
-    <RelativeLayout
+    <ScrollView
         android:id="@+id/tutorialOverlay"
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="10dp"
-        android:layout_marginRight="10dp"
-        android:layout_marginTop="100dp"
-        android:background="#ffffff"
+        android:layout_gravity="center"
+        android:clipToPadding="false"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:scrollbars="none"
         android:visibility="invisible">
 
-        <ScrollView
-            android:layout_width="fill_parent"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/ui_sheet"
+            android:elevation="8dp"
             android:orientation="vertical">
 
-            <RelativeLayout
-                android:layout_width="fill_parent"
-                android:layout_height="wrap_content">
+            <LinearLayout
+                android:id="@+id/tutorialTitleBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/ui_sheet_header"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingTop="22dp"
+                android:paddingBottom="20dp">
 
-                <RelativeLayout
-                    android:id="@+id/tutorialTitleBar"
-                    android:layout_width="fill_parent"
-                    android:layout_height="50dp"
-                    android:layout_centerHorizontal="true"
-                    android:background="#333333">
+                <LinearLayout
+                    android:id="@+id/tutorialTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
-                    <RelativeLayout
-                        android:id="@+id/tutorialTitle"
+                    <TextView
+                        android:id="@+id/tutorialTitle1"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_centerInParent="true">
+                        android:letterSpacing="0.04"
+                        android:text="@string/tx_21"
+                        android:textColor="#FFFFFF"
+                        android:textSize="24sp"
+                        android:textStyle="bold" />
 
-                        <TextView
-                            android:id="@+id/tutorialTitle1"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_alignParentLeft="true"
-                            android:layout_alignParentTop="true"
-                            android:shadowColor="#000000"
-                            android:shadowDx="0"
-                            android:shadowDy="-2"
-                            android:shadowRadius="0.1"
-                            android:text="@string/tx_21"
-                            android:textColor="#ffffff"
-                            android:textSize="22sp"
-                            android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/tutorialTitle2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:letterSpacing="0.04"
+                        android:text="@string/tx_22"
+                        android:textColor="@color/nav_green_light"
+                        android:textSize="24sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
 
-                        <TextView
-                            android:id="@+id/tutorialTitle2"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_alignBottom="@+id/tutorialTitle1"
-                            android:layout_toRightOf="@+id/tutorialTitle1"
-                            android:shadowColor="#000000"
-                            android:shadowDx="0"
-                            android:shadowDy="-2"
-                            android:shadowRadius="0.1"
-                            android:text="@string/tx_22"
-                            android:textColor="#a6e03c"
-                            android:textSize="22sp"
-                            android:textStyle="bold" />
-                    </RelativeLayout>
-                </RelativeLayout>
+            <LinearLayout
+                android:id="@+id/tutorialSteps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingTop="8dp">
 
-                <RelativeLayout
-                    android:id="@+id/tutorialNumber1Bar"
-                    android:layout_width="fill_parent"
-                    android:layout_height="120dp"
-                    android:layout_alignParentLeft="true"
-                    android:layout_below="@+id/tutorialTitleBar"
-                    android:layout_marginLeft="1dp"
-                    android:layout_marginTop="1dp"
-                    android:background="#f4f4f4">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingLeft="20dp"
+                    android:paddingTop="14dp"
+                    android:paddingRight="16dp"
+                    android:paddingBottom="14dp">
 
-                    <RelativeLayout
-                        android:id="@+id/tutorialNumber1"
-                        android:layout_width="20dp"
-                        android:layout_height="fill_parent"
-                        android:background="#86b530">
+                    <TextView
+                        style="@style/UiStepBadge"
+                        android:layout_gravity="top"
+                        android:layout_marginTop="2dp"
+                        android:text="1" />
 
-                        <TextView
-                            android:id="@+id/tutorialNumber1Zahl"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_centerInParent="true"
-                            android:shadowColor="#6b9126"
-                            android:shadowDx="0"
-                            android:shadowDy="-2"
-                            android:shadowRadius="0.1"
-                            android:text="1"
-                            android:textColor="#ffffff"
-                            android:textSize="20sp"
-                            android:textStyle="bold" />
-                    </RelativeLayout>
-
-                    <RelativeLayout
-                        android:id="@+id/tutorialNumber1TextBar"
-                        android:layout_width="170dp"
-                        android:layout_height="fill_parent"
-                        android:layout_centerInParent="true"
-                        android:layout_marginLeft="20dp"
-                        android:layout_toRightOf="@+id/tutorialNumber1"
-                        android:focusableInTouchMode="true">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
                         <TextView
                             android:id="@+id/tutorialNumber1Text"
-                            style="@style/AudioFileInfoOverlayText"
+                            style="@style/UiStepText"
+                            android:text="@string/tx_13" />
+
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:shadowColor="#FFFFFF"
-                            android:shadowDx="0"
-                            android:shadowDy="2"
-                            android:shadowRadius="0.1"
-                            android:text="@string/tx_13"
-                            android:textColor="#4d4d4d" />
+                            android:focusableInTouchMode="true"
+                            android:orientation="horizontal">
 
-                        <EditText
-                            android:id="@+id/tutorialEditText"
-                            android:layout_width="90dp"
-                            android:layout_height="45dp"
-                            android:layout_below="@+id/tutorialNumber1Text"
-                            android:layout_marginTop="5dp"
-                            android:background="@drawable/edittxt"
-                            android:ems="10"
-                            android:gravity="center"
-                            android:inputType="number"
-                            android:textColor="#86b530"
-                            android:textCursorDrawable="@null"
-                            android:textStyle="bold" />
+                            <EditText
+                                android:id="@+id/tutorialEditText"
+                                android:layout_width="88dp"
+                                android:layout_height="48dp"
+                                android:background="@drawable/ui_input"
+                                android:gravity="center"
+                                android:imeOptions="actionDone"
+                                android:inputType="number"
+                                android:textColor="@color/nav_green_dark"
+                                android:textSize="18sp"
+                                android:textStyle="bold" />
 
-                        <Spinner
-                            android:id="@+id/tutorialSpinner"
-                            style="@style/spinnerText"
-                            android:layout_width="60dp"
-                            android:layout_height="45dp"
-                            android:layout_alignBottom="@+id/tutorialEditText"
-                            android:layout_below="@+id/tutorialNumber1Text"
-                            android:layout_marginLeft="10dp"
-                            android:layout_marginTop="5dp"
-                            android:layout_toRightOf="@+id/tutorialEditText"
-                            android:background="@drawable/spinner" />
-                    </RelativeLayout>
+                            <Spinner
+                                android:id="@+id/tutorialSpinner"
+                                android:layout_width="84dp"
+                                android:layout_height="48dp"
+                                android:layout_marginLeft="8dp"
+                                android:background="@drawable/ui_spinner"
+                                android:paddingRight="24dp" />
+                        </LinearLayout>
+                    </LinearLayout>
 
                     <ImageView
                         android:id="@+id/tutorialImage1"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentRight="true"
-                        android:layout_alignParentTop="true"
-                        android:layout_centerHorizontal="true"
-                        android:layout_centerVertical="true"
-                        android:layout_marginLeft="25dp"
-                        android:layout_toRightOf="@+id/tutorialNumber1TextBar"
+                        style="@style/UiStepImage"
                         android:src="@drawable/tutorial1" />
-                </RelativeLayout>
+                </LinearLayout>
 
-                <RelativeLayout
-                    android:id="@+id/tutorialNumber2Bar"
-                    android:layout_width="fill_parent"
-                    android:layout_height="120dp"
-                    android:layout_alignParentLeft="true"
-                    android:layout_below="@+id/tutorialNumber1Bar"
-                    android:layout_marginLeft="1dp"
-                    android:layout_marginTop="1dp"
-                    android:background="#f4f4f4">
+                <View
+                    style="@style/UiDivider"
+                    android:layout_marginLeft="66dp"
+                    android:layout_marginRight="16dp" />
 
-                    <RelativeLayout
-                        android:id="@+id/tutorialNumber2"
-                        android:layout_width="20dp"
-                        android:layout_height="fill_parent"
-                        android:background="#86b530">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingLeft="20dp"
+                    android:paddingTop="14dp"
+                    android:paddingRight="16dp"
+                    android:paddingBottom="14dp">
 
-                        <TextView
-                            android:id="@+id/tutorialNumber2Text"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_centerInParent="true"
-                            android:shadowColor="#6b9126"
-                            android:shadowDx="0"
-                            android:shadowDy="-2"
-                            android:shadowRadius="0.1"
-                            android:text="2"
-                            android:textColor="#FFFFFF"
-                            android:textSize="20sp"
-                            android:textStyle="bold" />
-                    </RelativeLayout>
+                    <TextView
+                        style="@style/UiStepBadge"
+                        android:layout_gravity="center_vertical"
+                        android:text="2" />
 
-                    <RelativeLayout
-                        android:id="@+id/tutorialNumber2TextBar"
-                        android:layout_width="170dp"
-                        android:layout_height="fill_parent"
-                        android:layout_marginLeft="20dp"
-                        android:layout_toRightOf="@+id/tutorialNumber2">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
                         <TextView
                             android:id="@+id/tutorialNumber2TextBarText"
-                            style="@style/AudioFileInfoOverlayText"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_centerInParent="true"
-                            android:shadowColor="#FFFFFF"
-                            android:shadowDx="0"
-                            android:shadowDy="2"
-                            android:shadowRadius="0.1"
-                            android:text="@string/tx_05"
-                            android:textColor="#4d4d4d" />
-                    </RelativeLayout>
+                            style="@style/UiStepText"
+                            android:text="@string/tx_05" />
+
+                    </LinearLayout>
 
                     <ImageView
                         android:id="@+id/tutorialImage2"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentRight="true"
-                        android:layout_alignParentTop="true"
-                        android:layout_centerHorizontal="true"
-                        android:layout_centerVertical="true"
-                        android:layout_marginLeft="25dp"
-                        android:layout_toRightOf="@+id/tutorialNumber2TextBar"
+                        style="@style/UiStepImage"
                         android:src="@drawable/tutorial2" />
-                </RelativeLayout>
+                </LinearLayout>
 
-                <RelativeLayout
-                    android:id="@+id/tutorialNumber3Bar"
-                    android:layout_width="fill_parent"
+                <View
+                    style="@style/UiDivider"
+                    android:layout_marginLeft="66dp"
+                    android:layout_marginRight="16dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentLeft="true"
-                    android:layout_below="@+id/tutorialNumber2Bar"
-                    android:layout_marginLeft="1dp"
-                    android:layout_marginTop="1dp"
-                    android:background="#f4f4f4"
-                    android:paddingBottom="1dp">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingLeft="20dp"
+                    android:paddingTop="14dp"
+                    android:paddingRight="16dp"
+                    android:paddingBottom="14dp">
 
-                    <RelativeLayout
-                        android:id="@+id/tutorialNumber3"
-                        android:layout_width="20dp"
-                        android:layout_height="160dp"
-                        android:background="#86b530">
+                    <TextView
+                        style="@style/UiStepBadge"
+                        android:layout_gravity="center_vertical"
+                        android:text="3" />
 
-                        <TextView
-                            android:id="@+id/tutorialNumber3Text"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_centerInParent="true"
-                            android:shadowColor="#6b9126"
-                            android:shadowDx="0"
-                            android:shadowDy="-2"
-                            android:shadowRadius="0.1"
-                            android:text="3"
-                            android:textColor="#ffffff"
-                            android:textSize="20sp"
-                            android:textStyle="bold" />
-                    </RelativeLayout>
-
-                    <RelativeLayout
-                        android:id="@+id/tutorialNumber3TextBar"
-                        android:layout_width="150dp"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_centerInParent="true"
-                        android:layout_marginLeft="20dp"
-                        android:layout_toRightOf="@+id/tutorialNumber3">
+                        android:layout_marginLeft="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
                         <TextView
                             android:id="@+id/tutorialNumber4Text"
-                            style="@style/AudioFileInfoOverlayText"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:shadowColor="#FFFFFF"
-                            android:shadowDx="0"
-                            android:shadowDy="2"
-                            android:shadowRadius="0.1"
-                            android:text="@string/tx_01"
-                            android:textColor="#4d4d4d" />
+                            style="@style/UiStepText"
+                            android:text="@string/tx_01" />
 
-                        <Button
-                            android:id="@+id/startbutton"
-                            style="@style/buttonText"
-                            android:layout_width="fill_parent"
-                            android:layout_height="45dp"
-                            android:layout_below="@+id/tutorialNumber4Text"
-                            android:layout_marginTop="5dp"
-                            android:background="@drawable/button"
-                            android:text="@string/tx_33" />
-                    </RelativeLayout>
+                    </LinearLayout>
 
                     <ImageView
                         android:id="@+id/tutorialImage3"
-                        android:layout_width="wrap_content"
-                        android:layout_height="120dp"
-                        android:layout_alignParentRight="true"
-                        android:layout_alignParentTop="true"
-                        android:layout_centerHorizontal="true"
-                        android:layout_centerVertical="true"
-                        android:layout_marginLeft="25dp"
-                        android:layout_toRightOf="@+id/tutorialNumber3TextBar"
+                        style="@style/UiStepImage"
                         android:src="@drawable/tutorial3" />
-                </RelativeLayout>
-            </RelativeLayout>
-        </ScrollView>
-    </RelativeLayout>
+                </LinearLayout>
+            </LinearLayout>
 
-    <!-- WelcomeView -->
-    <!-- WelcomeView -->
-    <!-- WelcomeView -->
+            <Button
+                android:id="@+id/startbutton"
+                style="@style/UiButtonGreen"
+                android:layout_width="match_parent"
+                android:layout_marginLeft="20dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginRight="20dp"
+                android:layout_marginBottom="20dp"
+                android:text="@string/tx_33" />
+        </LinearLayout>
+    </ScrollView>
 
-    <RelativeLayout
+    <ScrollView
         android:id="@+id/welcomeView"
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="10dp"
-        android:layout_marginRight="10dp"
-        android:layout_marginTop="100dp"
-        android:background="#ffffff"
+        android:layout_gravity="center"
+        android:clipToPadding="false"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:scrollbars="none"
         android:visibility="invisible">
 
-        <ScrollView
-            android:layout_width="fill_parent"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/ui_sheet"
+            android:elevation="8dp"
             android:orientation="vertical">
 
-            <RelativeLayout
-                android:layout_width="fill_parent"
-                android:layout_height="wrap_content">
+            <LinearLayout
+                android:id="@+id/welcomeTitleBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/ui_sheet_header"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingTop="22dp"
+                android:paddingBottom="20dp">
 
-                <RelativeLayout
-                    android:id="@+id/welcomeTitleBar"
-                    android:layout_width="fill_parent"
-                    android:layout_height="50dp"
-                    android:layout_centerHorizontal="true"
-                    android:background="#333333">
+                <LinearLayout
+                    android:id="@+id/welcomeTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
-                    <RelativeLayout
-                        android:id="@+id/welcomeTitle"
+                    <TextView
+                        android:id="@+id/welcomeTitle1"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_centerInParent="true">
+                        android:letterSpacing="0.04"
+                        android:text="@string/tx_94"
+                        android:textColor="#FFFFFF"
+                        android:textSize="24sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
 
-                        <TextView
-                            android:id="@+id/welcomeTitle1"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_alignParentLeft="true"
-                            android:layout_alignParentTop="true"
-                            android:shadowColor="#000000"
-                            android:shadowDx="0"
-                            android:shadowDy="-2"
-                            android:shadowRadius="0.1"
-                            android:text="@string/tx_94"
-                            android:textColor="#ffffff"
-                            android:textSize="22sp"
-                            android:textStyle="bold" />
+            <LinearLayout
+                android:id="@+id/welcomeSteps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingTop="8dp">
 
-                    </RelativeLayout>
-                </RelativeLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingLeft="20dp"
+                    android:paddingTop="14dp"
+                    android:paddingRight="16dp"
+                    android:paddingBottom="14dp">
 
-                <RelativeLayout
-                    android:id="@+id/welcomeNumber1Bar"
-                    android:layout_width="fill_parent"
-                    android:layout_height="100dp"
-                    android:layout_alignParentLeft="true"
-                    android:layout_below="@+id/welcomeTitleBar"
-                    android:layout_marginLeft="1dp"
-                    android:layout_marginTop="1dp"
-                    android:background="#f4f4f4">
+                    <TextView
+                        style="@style/UiStepBadge"
+                        android:layout_gravity="center_vertical"
+                        android:text="1" />
 
-                    <RelativeLayout
-                        android:id="@+id/welcomeNumber1"
-                        android:layout_width="20dp"
-                        android:layout_height="fill_parent"
-                        android:background="#86b530">
-
-                        <TextView
-                            android:id="@+id/welcomeNumber1Zahl"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_centerInParent="true"
-                            android:paddingRight="5dp"
-                            android:shadowColor="#6b9126"
-                            android:shadowDx="0"
-                            android:shadowDy="-2"
-                            android:shadowRadius="0.1"
-                            android:text="1"
-                            android:textColor="#ffffff"
-                            android:textSize="20sp"
-                            android:textStyle="bold" />
-                    </RelativeLayout>
-
-                    <RelativeLayout
-                        android:id="@+id/welcomeNumber1TextBar"
-                        android:layout_width="wrap_content"
-                        android:layout_height="fill_parent"
-                        android:layout_centerVertical="true"
-                        android:layout_marginLeft="20dp"
-                        android:layout_toLeftOf="@+id/welcomeImage1"
-                        android:layout_toRightOf="@+id/welcomeNumber1"
-                        android:layout_toStartOf="@+id/welcomeImage1"
-                        android:focusableInTouchMode="true">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
                         <TextView
                             android:id="@+id/welcomeNumber1Text"
-                            style="@style/AudioFileInfoOverlayText"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_alignParentEnd="true"
-                            android:layout_alignParentRight="true"
-                            android:layout_marginTop="20dp"
-                            android:shadowColor="#FFFFFF"
-                            android:shadowDx="0"
-                            android:shadowDy="2"
-                            android:shadowRadius="0.1"
-                            android:text="@string/tx_95"
-                            android:textColor="#4d4d4d"
-                            android:textSize="18sp" />
+                            style="@style/UiStepText"
+                            android:text="@string/tx_95" />
 
-                    </RelativeLayout>
+                    </LinearLayout>
 
                     <ImageView
                         android:id="@+id/welcomeImage1"
-                        android:layout_width="72dp"
-                        android:layout_height="72dp"
-                        android:layout_alignParentRight="true"
-                        android:layout_centerVertical="true"
-                        android:layout_marginRight="20dp"
+                        style="@style/UiStepImage"
                         android:src="@drawable/welcome_step" />
-                </RelativeLayout>
+                </LinearLayout>
 
-                <RelativeLayout
-                    android:id="@+id/welcomeNumber2Bar"
-                    android:layout_width="fill_parent"
-                    android:layout_height="100dp"
-                    android:layout_alignParentLeft="true"
-                    android:layout_below="@+id/welcomeNumber1Bar"
-                    android:layout_marginLeft="1dp"
-                    android:layout_marginTop="1dp"
-                    android:background="#f4f4f4">
+                <View
+                    style="@style/UiDivider"
+                    android:layout_marginLeft="66dp"
+                    android:layout_marginRight="16dp" />
 
-                    <RelativeLayout
-                        android:id="@+id/welcomeNumber2"
-                        android:layout_width="20dp"
-                        android:layout_height="fill_parent"
-                        android:background="#86b530">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingLeft="20dp"
+                    android:paddingTop="14dp"
+                    android:paddingRight="16dp"
+                    android:paddingBottom="14dp">
 
-                        <TextView
-                            android:id="@+id/welcomeNumber2Text"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_centerInParent="true"
-                            android:shadowColor="#6b9126"
-                            android:shadowDx="0"
-                            android:shadowDy="-2"
-                            android:shadowRadius="0.1"
-                            android:text="2"
-                            android:textColor="#ffffff"
-                            android:textSize="20sp"
-                            android:textStyle="bold" />
-                    </RelativeLayout>
+                    <TextView
+                        style="@style/UiStepBadge"
+                        android:layout_gravity="center_vertical"
+                        android:text="2" />
 
-                    <RelativeLayout
-                        android:id="@+id/welcomeNumber2TextBar"
-                        android:layout_width="170dp"
-                        android:layout_height="fill_parent"
-                        android:layout_marginLeft="20dp"
-                        android:layout_toLeftOf="@+id/welcomeImage2"
-                        android:layout_toRightOf="@+id/welcomeNumber2"
-                        android:layout_toStartOf="@+id/welcomeImage2">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
                         <TextView
                             android:id="@+id/welcomeNumber2TextBarText"
-                            style="@style/AudioFileInfoOverlayText"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_centerInParent="true"
-                            android:paddingRight="5dp"
-                            android:shadowColor="#FFFFFF"
-                            android:shadowDx="0"
-                            android:shadowDy="2"
-                            android:shadowRadius="0.1"
-                            android:text="@string/tx_96"
-                            android:textColor="#4d4d4d"
-                            android:textSize="18sp" />
-                    </RelativeLayout>
+                            style="@style/UiStepText"
+                            android:text="@string/tx_96" />
+
+                    </LinearLayout>
 
                     <ImageView
                         android:id="@+id/welcomeImage2"
-                        android:layout_width="72dp"
-                        android:layout_height="72dp"
-                        android:layout_alignParentRight="true"
-                        android:layout_centerVertical="true"
-                        android:layout_marginRight="20dp"
+                        style="@style/UiStepImage"
                         android:src="@drawable/gps_independent" />
-                </RelativeLayout>
+                </LinearLayout>
 
-                <RelativeLayout
-                    android:id="@+id/welcomeNumber3Bar"
-                    android:layout_width="fill_parent"
-                    android:layout_height="140dp"
-                    android:layout_alignParentLeft="true"
-                    android:layout_below="@+id/welcomeNumber2Bar"
-                    android:layout_marginLeft="1dp"
-                    android:layout_marginTop="1dp"
-                    android:background="#f4f4f4"
-                    android:paddingBottom="1dp">
+                <View
+                    style="@style/UiDivider"
+                    android:layout_marginLeft="66dp"
+                    android:layout_marginRight="16dp" />
 
-                    <RelativeLayout
-                        android:id="@+id/welcomeNumber3"
-                        android:layout_width="20dp"
-                        android:layout_height="160dp"
-                        android:background="#86b530">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingLeft="20dp"
+                    android:paddingTop="14dp"
+                    android:paddingRight="16dp"
+                    android:paddingBottom="14dp">
 
-                        <TextView
-                            android:id="@+id/welcomeNumber3Text"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_centerInParent="true"
-                            android:shadowColor="#6b9126"
-                            android:shadowDx="0"
-                            android:shadowDy="-2"
-                            android:shadowRadius="0.1"
-                            android:text="3"
-                            android:textColor="#ffffff"
-                            android:textSize="20sp"
-                            android:textStyle="bold" />
-                    </RelativeLayout>
+                    <TextView
+                        style="@style/UiStepBadge"
+                        android:layout_gravity="center_vertical"
+                        android:text="3" />
 
-                    <RelativeLayout
-                        android:id="@+id/welcomeNumber3TextBar"
-                        android:layout_width="170dp"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_centerInParent="true"
-                        android:layout_marginLeft="20dp"
-                        android:layout_toLeftOf="@+id/welcomeImage3"
-                        android:layout_toRightOf="@+id/welcomeNumber3"
-                        android:layout_toStartOf="@+id/welcomeImage3">
+                        android:layout_marginLeft="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
                         <TextView
                             android:id="@+id/welcomeNumber4Text"
-                            style="@style/AudioFileInfoOverlayText"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:paddingRight="5dp"
-                            android:shadowColor="#FFFFFF"
-                            android:shadowDx="0"
-                            android:shadowDy="2"
-                            android:shadowRadius="0.1"
-                            android:text="@string/tx_97"
-                            android:textColor="#4d4d4d"
-                            android:textSize="18sp" />
+                            style="@style/UiStepText"
+                            android:text="@string/tx_97" />
 
-                        <Button
-                            android:id="@+id/welcomeButton"
-                            style="@style/buttonText"
-                            android:layout_width="150dp"
-                            android:layout_height="45dp"
-                            android:layout_below="@+id/welcomeNumber4Text"
-                            android:layout_marginTop="5dp"
-                            android:background="@drawable/button"
-                            android:text="@string/tx_98" />
-                    </RelativeLayout>
+                    </LinearLayout>
 
                     <ImageView
                         android:id="@+id/welcomeImage3"
-                        android:layout_width="72dp"
-                        android:layout_height="72dp"
-                        android:layout_alignParentRight="true"
-                        android:layout_centerVertical="true"
-                        android:layout_marginRight="20dp"
+                        style="@style/UiStepImage"
                         android:src="@drawable/hook" />
-                </RelativeLayout>
-            </RelativeLayout>
-        </ScrollView>
-    </RelativeLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/welcomeButton"
+                style="@style/UiButtonGreen"
+                android:layout_width="match_parent"
+                android:layout_marginLeft="20dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginRight="20dp"
+                android:layout_marginBottom="20dp"
+                android:text="@string/tx_98" />
+        </LinearLayout>
+    </ScrollView>
 
 </FrameLayout>

@@ -3,7 +3,7 @@
     android:id="@+id/topbar_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="#FF222222"
+    android:background="@color/ui_topbar"
     android:elevation="4dp">
 
     <LinearLayout
@@ -31,7 +31,8 @@
             android:maxLines="1"
             android:textColor="@android:color/white"
             android:textSize="20sp"
-            android:textStyle="bold" />
+            android:fontFamily="sans-serif-medium"
+            android:paddingLeft="4dp" />
 
         <ImageButton
             android:id="@+id/topbar_overflow"

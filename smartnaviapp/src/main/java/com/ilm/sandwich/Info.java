@@ -51,12 +51,16 @@ public class Info extends AppCompatActivity implements RatingFragment.onRatingFi
         // Obtain the FirebaseAnalytics instance.
         mFirebaseAnalytics = FirebaseAnalytics.getInstance(this);
 
+        com.ilm.sandwich.ui.UiStyle.padBottom(findViewById(R.id.infoContent));
+        // 2.6: card title without the old underline
+        ((TextView) findViewById(R.id.text3)).setText(getString(R.string.tx_08));
+
         TextView versionNameText = findViewById(R.id.versionName);
         PackageInfo pInfo;
         try {
             pInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
             String versionName = pInfo.versionName;
-            versionNameText.setText(versionName);
+            versionNameText.setText("v" + versionName);
         } catch (PackageManager.NameNotFoundException e) {
             e.printStackTrace();
         }
