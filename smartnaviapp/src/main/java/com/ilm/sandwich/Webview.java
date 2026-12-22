@@ -18,6 +18,7 @@ import com.google.firebase.analytics.FirebaseAnalytics;
 public class Webview extends AppCompatActivity {
 
     private FirebaseAnalytics mFirebaseAnalytics;
+    private WebView webview;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,10 +42,21 @@ public class Webview extends AppCompatActivity {
         // Obtain the FirebaseAnalytics instance.
         mFirebaseAnalytics = FirebaseAnalytics.getInstance(this);
 
-        WebView webview = findViewById(R.id.webView);
+        webview = findViewById(R.id.webView);
         webview.setWebViewClient(new WebViewClient());
         WebSettings webSettings = webview.getSettings();
         webSettings.setJavaScriptEnabled(true);
-        webview.loadUrl("https://smartnavi.app/offline");
+        // Keep the page and its scroll position on rotation / config change (GitHub issue #27)
+        if (savedInstanceState == null || webview.restoreState(savedInstanceState) == null) {
+            webview.loadUrl("https://smartnavi.app/offline");
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (webview != null) {
+            webview.saveState(outState);
+        }
     }
 }
