@@ -25,6 +25,7 @@ public class HttpRequests {
     private String urlString;
     private String header = null;
     private String requestMethod;
+    private final List<String[]> requestHeaders = new ArrayList<>();
 
     public HttpRequests() {
         postingData = new ArrayList<>();
@@ -37,6 +38,10 @@ public class HttpRequests {
 
     public void setHeader(String _header) {
         header = _header;
+    }
+
+    public void addRequestHeader(String name, String value) {
+        requestHeaders.add(new String[]{name, value});
     }
 
     public void setMethod(String _requestMethod) {
@@ -77,6 +82,7 @@ public class HttpRequests {
         conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
         conn.setReadTimeout(READ_TIMEOUT_MS);
         if (header != null) conn.setRequestProperty("User-Agent", header);
+        for (String[] h : requestHeaders) conn.setRequestProperty(h[0], h[1]);
 
         try {
             return readResponse(conn);
@@ -101,6 +107,7 @@ public class HttpRequests {
         conn.setReadTimeout(READ_TIMEOUT_MS);
         conn.setDoOutput(true);
         if (header != null) conn.setRequestProperty("User-Agent", header);
+        for (String[] h : requestHeaders) conn.setRequestProperty(h[0], h[1]);
 
         try {
             byte[] postBytes = postData.toString().getBytes("UTF-8");

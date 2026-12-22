@@ -24,6 +24,12 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ListView;
@@ -36,8 +42,6 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.activity.OnBackPressedCallback;
 import androidx.cardview.widget.CardView;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -48,7 +52,6 @@ import androidx.fragment.app.FragmentTransaction;
 
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GoogleApiAvailability;
-import com.google.android.gms.common.api.Status;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
@@ -63,9 +66,14 @@ import com.google.android.gms.maps.model.PolylineOptions;
 import com.google.android.libraries.places.api.Places;
 import com.google.android.libraries.places.api.model.Place;
 import com.google.android.libraries.places.api.model.RectangularBounds;
-import com.google.android.libraries.places.widget.Autocomplete;
-import com.google.android.libraries.places.widget.AutocompleteActivity;
-import com.google.android.libraries.places.widget.model.AutocompleteActivityMode;
+import com.google.android.libraries.places.api.model.AutocompletePrediction;
+import com.google.android.libraries.places.api.model.AutocompleteSessionToken;
+import com.google.android.libraries.places.api.net.FetchPlaceRequest;
+import com.google.android.libraries.places.api.net.FindAutocompletePredictionsRequest;
+import com.google.android.libraries.places.api.net.FindAutocompletePredictionsResponse;
+import com.google.android.libraries.places.api.net.PlacesClient;
+import com.google.android.gms.tasks.Tasks;
+import com.ilm.sandwich.tools.PlaceSearch;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.analytics.FirebaseAnalytics;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
@@ -92,6 +100,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 /**
  * MapActivitiy for Google Maps
@@ -148,31 +157,10 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
     private String[] html_instructions = new String[31];
     private String[] polylineArray = new String[31];
     private final ExecutorService routeExecutor = Executors.newSingleThreadExecutor();
-    private final ActivityResultLauncher<Intent> searchLauncher =
-            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                    Place place = Autocomplete.getPlaceFromIntent(result.getData());
-                    if (place.getLatLng() != null) {
-                        Log.i("SmartNavi Autocomplete", "Place: " + place.getName() + ", " + place.getLatLng());
-                        destLatLng = new LatLng(place.getLatLng().latitude, place.getLatLng().longitude);
-                        setDestPosition(destLatLng);
-                        showRouteInfo();
-                        fetchRouteAsync();
-                        // Show selected destination in the search bar
-                        TextView searchText = findViewById(R.id.searchBarText);
-                        if (searchText != null && place.getName() != null) {
-                            searchText.setText(place.getName());
-                            searchText.setTextColor(0xFF333333);
-                        }
-                    } else {
-                        Toast.makeText(this, getResources().getString(R.string.tx_103), Toast.LENGTH_LONG).show();
-                    }
-                } else if (result.getResultCode() == AutocompleteActivity.RESULT_ERROR && result.getData() != null) {
-                    Status status = Autocomplete.getStatusFromIntent(result.getData());
-                    Log.i("SmartNavi Autocomplete", status.getStatusMessage());
-                    Toast.makeText(this, getResources().getString(R.string.tx_103), Toast.LENGTH_LONG).show();
-                }
-            });
+    private final ExecutorService searchExecutor = Executors.newSingleThreadExecutor();
+    private PlacesClient placesClient;
+    private AutocompleteSessionToken searchSessionToken;
+    private int searchGeneration = 0;
     private Locationer mLocationer;
     private boolean knownReasonForBreak = false;
     private boolean finishedTalking = false;
@@ -1053,25 +1041,215 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
         return super.onKeyUp(keyCode, event);
     }
 
+    /** Called when the user picked a search result with known coordinates. */
+    private void onDestinationChosen(LatLng latLng, String name) {
+        Log.i("SmartNavi Search", "Place: " + name + ", " + latLng);
+        destLatLng = latLng;
+        setDestPosition(destLatLng);
+        showRouteInfo();
+        fetchRouteAsync();
+        // Show selected destination in the search bar
+        TextView searchText = findViewById(R.id.searchBarText);
+        if (searchText != null && name != null) {
+            searchText.setText(name);
+            searchText.setTextColor(0xFF333333);
+        }
+    }
+
+    /**
+     * Destination search. Lists the places closest to the user first
+     * (see {@link PlaceSearch}): nearby places by distance, then address
+     * suggestions from Places Autocomplete.
+     */
     private void autoCompleteSearch() {
-        //Initialize Places API
         if (!Places.isInitialized()) {
             Places.initialize(getApplicationContext(), BuildConfig.MAPS_API_KEY);
         }
-        // Set the fields to specify which types of place data to return.
-        List<Place.Field> fields = Arrays.asList(Place.Field.LAT_LNG, Place.Field.NAME, Place.Field.ADDRESS);
-        // Bias results towards ~50km around current position, but allow results anywhere
-        double latOffset = 0.45; // ~50km
-        double lonOffset = 0.6;  // ~50km (adjusted for longitude convergence)
-        RectangularBounds bounds = RectangularBounds.newInstance(
-                new LatLng(Core.startLat - latOffset, Core.startLon - lonOffset),
-                new LatLng(Core.startLat + latOffset, Core.startLon + lonOffset));
-        Intent intent = new Autocomplete.IntentBuilder(
-                AutocompleteActivityMode.OVERLAY, fields)
-                .setLocationBias(bounds)
-                .build(this);
+        if (placesClient == null) placesClient = Places.createClient(this);
+        searchSessionToken = AutocompleteSessionToken.newInstance();
+        final double userLat = Core.startLat;
+        final double userLng = Core.startLon;
+        final String lang = Locale.getDefault().getLanguage();
+        final float dp = getResources().getDisplayMetrics().density;
 
-        searchLauncher.launch(intent);
+        final Dialog dialog = new Dialog(this, android.R.style.Theme_Material_Light_NoActionBar);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.WHITE);
+        int pad = (int) (16 * dp);
+        root.setPadding(pad, pad, pad, 0);
+
+        final EditText input = new EditText(this);
+        input.setHint(getResources().getString(R.string.tx_search_here));
+        input.setSingleLine(true);
+        input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        root.addView(input, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        final ProgressBar busy = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        busy.setIndeterminate(true);
+        busy.setVisibility(View.INVISIBLE);
+        root.addView(busy, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        final List<PlaceSearch.Result> shown = new ArrayList<>();
+        final ArrayAdapter<PlaceSearch.Result> adapter = new ArrayAdapter<PlaceSearch.Result>(
+                this, android.R.layout.simple_list_item_2, android.R.id.text1, shown) {
+            @NonNull
+            @Override
+            public View getView(int position, View convertView, @NonNull ViewGroup parent) {
+                View v = super.getView(position, convertView, parent);
+                PlaceSearch.Result r = getItem(position);
+                TextView t1 = v.findViewById(android.R.id.text1);
+                TextView t2 = v.findViewById(android.R.id.text2);
+                t1.setText(r.name);
+                String dist = PlaceSearch.formatDistance(r.distanceMeters);
+                t2.setText(dist.isEmpty() ? r.address : dist + "  \u00b7  " + r.address);
+                return v;
+            }
+        };
+        ListView listView = new ListView(this);
+        listView.setAdapter(adapter);
+        root.addView(listView, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+            v.setPadding(pad + bars.left, pad + bars.top, pad + bars.right, bars.bottom);
+            return insets;
+        });
+
+        final Runnable[] pending = new Runnable[1];
+        input.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) { }
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) { }
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (pending[0] != null) mainHandler.removeCallbacks(pending[0]);
+                final String query = s.toString().trim();
+                final int gen = ++searchGeneration;
+                if (query.length() < 3) {
+                    shown.clear();
+                    adapter.notifyDataSetChanged();
+                    busy.setVisibility(View.INVISIBLE);
+                    return;
+                }
+                // Wait until typing pauses, so not every key press costs a request
+                pending[0] = () -> {
+                    busy.setVisibility(View.VISIBLE);
+                    searchExecutor.execute(() -> {
+                        List<PlaceSearch.Result> results = runSearch(query, userLat, userLng, lang);
+                        runOnUiThread(() -> {
+                            if (gen != searchGeneration || !dialog.isShowing()) return;
+                            busy.setVisibility(View.INVISIBLE);
+                            shown.clear();
+                            shown.addAll(results);
+                            adapter.notifyDataSetChanged();
+                        });
+                    });
+                };
+                mainHandler.postDelayed(pending[0], 600);
+            }
+        });
+
+        listView.setOnItemClickListener((parent, view, position, id) -> {
+            PlaceSearch.Result r = shown.get(position);
+            if (r.hasLatLng) {
+                dialog.dismiss();
+                onDestinationChosen(new LatLng(r.lat, r.lng), r.name);
+                return;
+            }
+            FetchPlaceRequest req = FetchPlaceRequest.builder(r.placeId,
+                            Arrays.asList(Place.Field.LAT_LNG, Place.Field.NAME))
+                    .setSessionToken(searchSessionToken).build();
+            placesClient.fetchPlace(req).addOnSuccessListener(resp -> {
+                Place place = resp.getPlace();
+                dialog.dismiss();
+                if (place.getLatLng() != null) {
+                    onDestinationChosen(place.getLatLng(), place.getName() != null ? place.getName() : r.name);
+                } else {
+                    Toast.makeText(this, getResources().getString(R.string.tx_103), Toast.LENGTH_LONG).show();
+                }
+            }).addOnFailureListener(e -> {
+                Log.i("SmartNavi Search", "fetchPlace failed: " + e);
+                Toast.makeText(this, getResources().getString(R.string.tx_103), Toast.LENGTH_LONG).show();
+            });
+        });
+
+        dialog.setContentView(root);
+        dialog.setOnDismissListener(d -> {
+            if (pending[0] != null) mainHandler.removeCallbacks(pending[0]);
+            searchGeneration++;
+        });
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
+                    | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
+        dialog.show();
+        input.requestFocus();
+    }
+
+    /** Runs on searchExecutor: nearby places + Autocomplete, ranked closest first. */
+    private List<PlaceSearch.Result> runSearch(String query, double lat, double lng, String lang) {
+        List<PlaceSearch.Result> nearby = new ArrayList<>();
+        try {
+            String json = PlaceSearch.fetchNearby(query, lat, lng, BuildConfig.MAPS_API_KEY,
+                    getPackageName(), signingCertSha1(), lang);
+            nearby = PlaceSearch.parseNearby(json, lat, lng);
+        } catch (Exception e) {
+            Log.i("SmartNavi Search", "nearby failed: " + e);
+        }
+        List<PlaceSearch.Result> predictions = new ArrayList<>();
+        try {
+            LatLng here = new LatLng(lat, lng);
+            double latOffset = 0.05; // ~5 km
+            double lonOffset = 0.08;
+            FindAutocompletePredictionsRequest req = FindAutocompletePredictionsRequest.builder()
+                    .setQuery(query)
+                    .setOrigin(here)
+                    .setLocationBias(RectangularBounds.newInstance(
+                            new LatLng(lat - latOffset, lng - lonOffset),
+                            new LatLng(lat + latOffset, lng + lonOffset)))
+                    .setSessionToken(searchSessionToken)
+                    .build();
+            FindAutocompletePredictionsResponse resp = Tasks.await(
+                    placesClient.findAutocompletePredictions(req), 15, TimeUnit.SECONDS);
+            for (AutocompletePrediction p : resp.getAutocompletePredictions()) {
+                predictions.add(PlaceSearch.Result.prediction(p.getPlaceId(),
+                        p.getPrimaryText(null).toString(), p.getSecondaryText(null).toString(),
+                        p.getDistanceMeters()));
+            }
+        } catch (Exception e) {
+            Log.i("SmartNavi Search", "autocomplete failed: " + e);
+        }
+        return PlaceSearch.rank(query, nearby, predictions);
+    }
+
+    private String certSha1Cache;
+
+    /** SHA-1 of the app signing certificate, hex without colons (for the key restriction). */
+    @SuppressWarnings("deprecation")
+    private String signingCertSha1() {
+        if (certSha1Cache != null) return certSha1Cache;
+        try {
+            android.content.pm.Signature[] sigs;
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                android.content.pm.PackageInfo info = getPackageManager().getPackageInfo(
+                        getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES);
+                sigs = info.signingInfo.getApkContentsSigners();
+            } else {
+                android.content.pm.PackageInfo info = getPackageManager().getPackageInfo(
+                        getPackageName(), PackageManager.GET_SIGNATURES);
+                sigs = info.signatures;
+            }
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-1");
+            byte[] d = md.digest(sigs[0].toByteArray());
+            StringBuilder sb = new StringBuilder();
+            for (byte x : d) sb.append(String.format(Locale.ROOT, "%02X", x));
+            certSha1Cache = sb.toString();
+        } catch (Exception e) {
+            Log.i("SmartNavi Search", "no cert: " + e);
+        }
+        return certSha1Cache;
     }
 
     public void fingerDestination(LatLng g) {
