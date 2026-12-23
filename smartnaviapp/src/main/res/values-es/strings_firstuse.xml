@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fu_walk_title1">HECHO PARA&#160;</string>
+    <string name="fu_walk_title2">CAMINAR</string>
+    <string name="fu_walk_main">SmartNavi cuenta tus pasos\npara saber dónde estás.</string>
+    <string name="fu_walk_battery">No necesita GPS, así tu batería\ndura horas.</string>
+    <string name="fu_foot_only_bold">Solo a pie.</string>
+    <string name="fu_foot_only_text">En coche o en bicicleta no hay pasos que contar. Ahí no funciona.</string>
+    <string name="fu_height_title1">TU&#160;</string>
+    <string name="fu_height_title2">ALTURA</string>
+    <string name="fu_height_question">¿Cuánto mides?</string>
+    <string name="fu_height_why">Tu altura nos dice lo largos que son tus pasos.</string>
+    <string name="fu_next">Siguiente</string>
+    <string name="fu_start">Empezar</string>
+
+    <string name="loc_title1">TU&#160;</string>
+    <string name="loc_title2">UBICACIÓN</string>
+    <string name="loc_main">SmartNavi necesita tu ubicación una vez al empezar.</string>
+    <string name="loc_why">Con el GPS encuentra tu primer paso. Después cuenta tus pasos y apaga el GPS. Sin tu ubicación SmartNavi no puede mostrar dónde estás.</string>
+    <string name="loc_main_precise">Permite tu ubicación precisa, por favor.</string>
+    <string name="loc_why_precise">Una ubicación aproximada puede fallar por varios kilómetros. SmartNavi necesita saber exactamente dónde está tu primer paso.</string>
+    <string name="loc_steps_title">Cómo permitirlo:</string>
+    <string name="loc_steps"><![CDATA[1. Toca <b>Abrir ajustes</b> abajo.<br>2. Toca <b>Permisos</b> y luego <b>Ubicación</b>.<br>3. Elige <b>Permitir solo mientras se usa la app</b>.<br>4. Activa <b>Usar ubicación precisa</b> (si aparece).<br>5. Vuelve a SmartNavi.]]></string>
+    <string name="loc_btn_allow">Permitir ubicación</string>
+    <string name="loc_btn_settings">Abrir ajustes</string>
+    <string name="loc_btn_close">Cerrar la app</string>
+</resources>

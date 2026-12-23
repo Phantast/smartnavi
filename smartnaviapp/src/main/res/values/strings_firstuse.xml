@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartNavi 3.0.0 first use (proposal A "Made for walking") + location permission screen -->
+<resources>
+    <string name="fu_walk_title1">MADE FOR&#160;</string>
+    <string name="fu_walk_title2">WALKING</string>
+    <string name="fu_walk_main">SmartNavi counts your steps\nto know where you are.</string>
+    <string name="fu_walk_battery">No GPS needed, so your battery\nlasts for hours.</string>
+    <string name="fu_foot_only_bold">Only on foot.</string>
+    <string name="fu_foot_only_text">In a car or on a bike there are no steps to count. It will not work there.</string>
+    <string name="fu_height_title1">YOUR&#160;</string>
+    <string name="fu_height_title2">HEIGHT</string>
+    <string name="fu_height_question">How tall are you?</string>
+    <string name="fu_height_why">Your height tells us how long your steps are.</string>
+    <string name="fu_next">Next</string>
+    <string name="fu_start">Start</string>
+
+    <string name="loc_title1">YOUR&#160;</string>
+    <string name="loc_title2">LOCATION</string>
+    <string name="loc_main">SmartNavi needs your location once at the start.</string>
+    <string name="loc_why">It finds your first step with GPS. After that it counts your steps and turns GPS off. Without your location SmartNavi cannot show where you are.</string>
+    <string name="loc_main_precise">Please allow your precise location.</string>
+    <string name="loc_why_precise">An approximate location can be several kilometres off. SmartNavi needs to know exactly where your first step is.</string>
+    <string name="loc_steps_title">How to allow it:</string>
+    <string name="loc_steps"><![CDATA[1. Tap <b>Open settings</b> below.<br>2. Tap <b>Permissions</b>, then <b>Location</b>.<br>3. Choose <b>Allow only while using the app</b>.<br>4. Turn on <b>Use precise location</b> (if you see it).<br>5. Come back to SmartNavi.]]></string>
+    <string name="loc_btn_allow">Allow location</string>
+    <string name="loc_btn_settings">Open settings</string>
+    <string name="loc_btn_close">Close app</string>
+</resources>

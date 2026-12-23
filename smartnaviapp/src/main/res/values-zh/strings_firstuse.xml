@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fu_walk_title1">专为&#160;</string>
+    <string name="fu_walk_title2">步行</string>
+    <string name="fu_walk_main">SmartNavi 通过计算步数\n来知道你在哪里。</string>
+    <string name="fu_walk_battery">无需 GPS，电池可以\n使用好几个小时。</string>
+    <string name="fu_foot_only_bold">仅限步行。</string>
+    <string name="fu_foot_only_text">在汽车里或骑自行车时没有步数可数，无法使用。</string>
+    <string name="fu_height_title1">你的&#160;</string>
+    <string name="fu_height_title2">身高</string>
+    <string name="fu_height_question">你有多高？</string>
+    <string name="fu_height_why">根据你的身高计算你的步长。</string>
+    <string name="fu_next">下一步</string>
+    <string name="fu_start">开始</string>
+
+    <string name="loc_title1">你的&#160;</string>
+    <string name="loc_title2">位置</string>
+    <string name="loc_main">SmartNavi 在开始时 需要一次你的位置。</string>
+    <string name="loc_why">它用 GPS 找到你的第一步。之后它计算你的步数并关闭 GPS。没有位置信息，SmartNavi 无法显示你在哪里。</string>
+    <string name="loc_main_precise">请允许使用精确位置。</string>
+    <string name="loc_why_precise">大致位置可能偏差几公里。SmartNavi 需要准确知道你的第一步在哪里。</string>
+    <string name="loc_steps_title">如何允许：</string>
+    <string name="loc_steps"><![CDATA[1. 点按下方的<b>打开设置</b>。<br>2. 点按<b>权限</b>，然后点按<b>位置信息</b>。<br>3. 选择<b>仅在使用该应用时允许</b>。<br>4. 打开<b>使用确切位置</b>（如有）。<br>5. 返回 SmartNavi。]]></string>
+    <string name="loc_btn_allow">允许位置</string>
+    <string name="loc_btn_settings">打开设置</string>
+    <string name="loc_btn_close">关闭应用</string>
+</resources>

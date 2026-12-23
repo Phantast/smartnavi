@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fu_walk_title1">STWORZONE DO&#160;</string>
+    <string name="fu_walk_title2">CHODZENIA</string>
+    <string name="fu_walk_main">SmartNavi liczy Twoje kroki,\nżeby wiedzieć, gdzie jesteś.</string>
+    <string name="fu_walk_battery">Bez GPS, więc bateria\nwystarcza na wiele godzin.</string>
+    <string name="fu_foot_only_bold">Tylko pieszo.</string>
+    <string name="fu_foot_only_text">W samochodzie ani na rowerze nie ma kroków do liczenia. Tam to nie działa.</string>
+    <string name="fu_height_title1">TWÓJ&#160;</string>
+    <string name="fu_height_title2">WZROST</string>
+    <string name="fu_height_question">Ile masz wzrostu?</string>
+    <string name="fu_height_why">Z Twojego wzrostu wiemy, jak długie są Twoje kroki.</string>
+    <string name="fu_next">Dalej</string>
+    <string name="fu_start">Start</string>
+
+    <string name="loc_title1">TWOJA&#160;</string>
+    <string name="loc_title2">LOKALIZACJA</string>
+    <string name="loc_main">SmartNavi potrzebuje Twojej lokalizacji raz na początku.</string>
+    <string name="loc_why">Przez GPS znajduje Twój pierwszy krok. Potem liczy kroki i wyłącza GPS. Bez lokalizacji SmartNavi nie pokaże, gdzie jesteś.</string>
+    <string name="loc_main_precise">Zezwól na dokładną lokalizację.</string>
+    <string name="loc_why_precise">Przybliżona lokalizacja może się mylić o kilka kilometrów. SmartNavi musi dokładnie wiedzieć, gdzie jest Twój pierwszy krok.</string>
+    <string name="loc_steps_title">Jak na to zezwolić:</string>
+    <string name="loc_steps"><![CDATA[1. Dotknij <b>Otwórz ustawienia</b> poniżej.<br>2. Dotknij <b>Uprawnienia</b>, potem <b>Lokalizacja</b>.<br>3. Wybierz <b>Zezwalaj tylko podczas używania aplikacji</b>.<br>4. Włącz <b>Używaj dokładnej lokalizacji</b> (jeśli jest).<br>5. Wróć do SmartNavi.]]></string>
+    <string name="loc_btn_allow">Zezwól na lokalizację</string>
+    <string name="loc_btn_settings">Otwórz ustawienia</string>
+    <string name="loc_btn_close">Zamknij aplikację</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fu_walk_title1">FATTO PER&#160;</string>
+    <string name="fu_walk_title2">CAMMINARE</string>
+    <string name="fu_walk_main">SmartNavi conta i tuoi passi\nper sapere dove sei.</string>
+    <string name="fu_walk_battery">Niente GPS, così la batteria\ndura ore.</string>
+    <string name="fu_foot_only_bold">Solo a piedi.</string>
+    <string name="fu_foot_only_text">In auto o in bici non ci sono passi da contare. Lì non funziona.</string>
+    <string name="fu_height_title1">LA TUA&#160;</string>
+    <string name="fu_height_title2">ALTEZZA</string>
+    <string name="fu_height_question">Quanto sei alto?</string>
+    <string name="fu_height_why">La tua altezza ci dice quanto sono lunghi i tuoi passi.</string>
+    <string name="fu_next">Avanti</string>
+    <string name="fu_start">Inizia</string>
+
+    <string name="loc_title1">LA TUA&#160;</string>
+    <string name="loc_title2">POSIZIONE</string>
+    <string name="loc_main">SmartNavi ha bisogno della tua posizione una volta all\'inizio.</string>
+    <string name="loc_why">Con il GPS trova il tuo primo passo. Poi conta i tuoi passi e spegne il GPS. Senza la tua posizione SmartNavi non può mostrare dove sei.</string>
+    <string name="loc_main_precise">Consenti la tua posizione precisa.</string>
+    <string name="loc_why_precise">Una posizione approssimativa può sbagliare di diversi chilometri. SmartNavi deve sapere esattamente dov\'è il tuo primo passo.</string>
+    <string name="loc_steps_title">Come consentirlo:</string>
+    <string name="loc_steps"><![CDATA[1. Tocca <b>Apri impostazioni</b> qui sotto.<br>2. Tocca <b>Autorizzazioni</b>, poi <b>Posizione</b>.<br>3. Scegli <b>Consenti solo mentre l\'app è in uso</b>.<br>4. Attiva <b>Usa posizione precisa</b> (se c\'è).<br>5. Torna a SmartNavi.]]></string>
+    <string name="loc_btn_allow">Consenti posizione</string>
+    <string name="loc_btn_settings">Apri impostazioni</string>
+    <string name="loc_btn_close">Chiudi l\'app</string>
+</resources>

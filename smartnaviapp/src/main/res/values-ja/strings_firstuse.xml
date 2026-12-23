@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fu_walk_title1">歩くための&#160;</string>
+    <string name="fu_walk_title2">ナビ</string>
+    <string name="fu_walk_main">SmartNavi は歩数を数えて\n現在地を知ります。</string>
+    <string name="fu_walk_battery">GPS は不要なので、バッテリーが\n何時間も持ちます。</string>
+    <string name="fu_foot_only_bold">徒歩専用です。</string>
+    <string name="fu_foot_only_text">車や自転車では数える歩数がありません。そこでは動作しません。</string>
+    <string name="fu_height_title1">あなたの&#160;</string>
+    <string name="fu_height_title2">身長</string>
+    <string name="fu_height_question">身長はどのくらいですか？</string>
+    <string name="fu_height_why">身長から歩幅を計算します。</string>
+    <string name="fu_next">次へ</string>
+    <string name="fu_start">開始</string>
+
+    <string name="loc_title1">あなたの&#160;</string>
+    <string name="loc_title2">位置情報</string>
+    <string name="loc_main">SmartNavi は最初に一度だけ 位置情報が必要です。</string>
+    <string name="loc_why">GPS で最初の一歩の場所を見つけます。その後は歩数を数え、GPS をオフにします。位置情報がないと現在地を表示できません。</string>
+    <string name="loc_main_precise">正確な位置情報を許可してください。</string>
+    <string name="loc_why_precise">おおよその位置情報は数キロずれることがあります。SmartNavi は最初の一歩の場所を正確に知る必要があります。</string>
+    <string name="loc_steps_title">許可する方法:</string>
+    <string name="loc_steps"><![CDATA[1. 下の<b>設定を開く</b>をタップ。<br>2. <b>権限</b>、次に<b>位置情報</b>をタップ。<br>3. <b>アプリの使用中のみ許可</b>を選択。<br>4. <b>正確な位置情報を使用</b>をオン（表示される場合）。<br>5. SmartNavi に戻る。]]></string>
+    <string name="loc_btn_allow">位置情報を許可</string>
+    <string name="loc_btn_settings">設定を開く</string>
+    <string name="loc_btn_close">アプリを閉じる</string>
+</resources>

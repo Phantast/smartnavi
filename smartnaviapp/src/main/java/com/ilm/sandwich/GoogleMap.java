@@ -161,6 +161,10 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
     int phases;
     int segmentCounter;
     TutorialFragment tutorialFragment;
+    /** 3.0.0: true once the location is allowed and the map/location parts are started (only once). */
+    private boolean locationReady = false;
+    /** 3.0.0: the "SmartNavi needs your location" screen, null when not shown. */
+    private View locationCard;
     RatingFragment ratingFragment;
     private MapViewModel viewModel;
     private FirebaseAnalytics mFirebaseAnalytics;
@@ -370,33 +374,123 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
             });
         }
 
-        if (ContextCompat.checkSelfPermission(this,
-                Manifest.permission.ACCESS_FINE_LOCATION)
-                != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.ACCESS_FINE_LOCATION},
-                    Config.PERMISSION_REQUEST_FINE_LOCATION);
-        } else {
+        // 3.0.0: first use explains SmartNavi BEFORE Android asks for the location,
+        // and a refused location gets its own screen (why + how to allow it).
+        if (hasFineLocation()) {
             proceedOnCreate();
+        } else if (getSharedPreferences(getPackageName() + "_preferences", MODE_PRIVATE)
+                .getString("step_length", null) == null) {
+            showFirstUseBeforeLocation();
+        } else {
+            requestLocation();
         }
+    }
+
+    private boolean hasFineLocation() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean hasCoarseLocation() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Android 12+ needs FINE and COARSE in the same request (FINE alone is ignored there). */
+    private void requestLocation() {
+        ActivityCompat.requestPermissions(this,
+                new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION},
+                Config.PERMISSION_REQUEST_FINE_LOCATION);
+    }
+
+    private void setSearchBarVisible(boolean visible) {
+        CardView sb = findViewById(R.id.searchBarCard);
+        if (sb != null) sb.setVisibility(visible ? View.VISIBLE : View.GONE);
+    }
+
+    /** First start without location: show the 2 first-use pages, then ask (onTutorialFinished). */
+    private void showFirstUseBeforeLocation() {
+        if (getSupportFragmentManager().findFragmentById(R.id.coordinatorRoot) instanceof TutorialFragment) {
+            tutorialFragment = (TutorialFragment) getSupportFragmentManager().findFragmentById(R.id.coordinatorRoot);
+        } else {
+            tutorialFragment = new TutorialFragment();
+            getSupportFragmentManager().beginTransaction()
+                    .add(R.id.coordinatorRoot, tutorialFragment).commitAllowingStateLoss();
+        }
+        setSearchBarVisible(false);
+    }
+
+    /** Location refused: explain why SmartNavi needs it and how to allow it. */
+    private void showLocationCard() {
+        com.ilm.sandwich.ui.LocationGate.State state = com.ilm.sandwich.ui.LocationGate.classify(
+                hasFineLocation(), hasCoarseLocation(),
+                ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.ACCESS_FINE_LOCATION));
+        if (state == com.ilm.sandwich.ui.LocationGate.State.GRANTED) {
+            hideLocationCard();
+            proceedOnCreate();
+            return;
+        }
+        if (locationCard == null) {
+            ViewGroup root = findViewById(R.id.coordinatorRoot);
+            locationCard = getLayoutInflater().inflate(R.layout.view_location_needed, root, false);
+            root.addView(locationCard, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            com.ilm.sandwich.ui.UiStyle.padSystemBars(locationCard);
+            locationCard.findViewById(R.id.locationClose).setOnClickListener(v -> finish());
+        }
+        boolean approximate = com.ilm.sandwich.ui.LocationGate.isApproximate(state);
+        final boolean settingsNeeded = com.ilm.sandwich.ui.LocationGate.needsSettings(state);
+        ((TextView) locationCard.findViewById(R.id.locationMain)).setText(approximate ? R.string.loc_main_precise : R.string.loc_main);
+        ((TextView) locationCard.findViewById(R.id.locationWhy)).setText(approximate ? R.string.loc_why_precise : R.string.loc_why);
+        ((TextView) locationCard.findViewById(R.id.locationSteps)).setText(
+                androidx.core.text.HtmlCompat.fromHtml(getString(R.string.loc_steps), androidx.core.text.HtmlCompat.FROM_HTML_MODE_LEGACY));
+        locationCard.findViewById(R.id.locationStepsBox).setVisibility(settingsNeeded ? View.VISIBLE : View.GONE);
+        Button primary = locationCard.findViewById(R.id.locationPrimary);
+        primary.setText(settingsNeeded ? R.string.loc_btn_settings : R.string.loc_btn_allow);
+        primary.setOnClickListener(v -> {
+            if (settingsNeeded) {
+                mFirebaseAnalytics.logEvent("Location_Open_Settings", null);
+                Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        android.net.Uri.fromParts("package", getPackageName(), null));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    startActivity(intent);
+                } catch (Exception e) {
+                    startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS));
+                }
+            } else {
+                requestLocation();
+            }
+        });
+        locationCard.setVisibility(View.VISIBLE);
+        setSearchBarVisible(false);
+    }
+
+    private void hideLocationCard() {
+        if (locationCard != null) {
+            ((ViewGroup) locationCard.getParent()).removeView(locationCard);
+            locationCard = null;
+        }
+        setSearchBarVisible(true);
     }
 
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        // If request is cancelled, the result arrays are empty.
-        if (grantResults.length > 0
-                && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+        if (requestCode != Config.PERMISSION_REQUEST_FINE_LOCATION) return;
+        // Ask Android itself (the result arrays are empty when the request was cancelled)
+        if (hasFineLocation()) {
             mFirebaseAnalytics.logEvent("Granted_Google_Location", null);
+            hideLocationCard();
             proceedOnCreate();
         } else {
-            Toast.makeText(this, getApplicationContext().getResources().getString(R.string.tx_100), Toast.LENGTH_LONG).show();
-            mFirebaseAnalytics.logEvent("Denied_Google_Location", null);
-            finish();
+            mFirebaseAnalytics.logEvent(hasCoarseLocation() ? "Approximate_Google_Location" : "Denied_Google_Location", null);
+            showLocationCard();
         }
     }
 
     private void proceedOnCreate() {
+        if (locationReady) return;
+        locationReady = true;
         mLocationer = new Locationer(GoogleMap.this);
 
         MySupportMapFragment mapFragment = (MySupportMapFragment) getSupportFragmentManager()
@@ -903,6 +997,15 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
 
     @Override
     protected void onResume() {
+        // Back from the app settings (or Android's window): location allowed now?
+        if (locationCard != null) {
+            if (hasFineLocation()) {
+                hideLocationCard();
+                proceedOnCreate();
+            } else {
+                showLocationCard();
+            }
+        }
         GoogleApiAvailability api = GoogleApiAvailability.getInstance();
         int status = api.isGooglePlayServicesAvailable(this);
 
@@ -1431,13 +1534,17 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
 
     @Override
     public void onTutorialFinished() {
-        map.getUiSettings().setAllGesturesEnabled(true);
+        if (map != null) map.getUiSettings().setAllGesturesEnabled(true);
         FragmentManager fragmentManager = getSupportFragmentManager();
         FragmentTransaction fragmentTransaction = fragmentManager.beginTransaction();
         fragmentTransaction.remove(tutorialFragment).commit();
         // Show search bar again
-        CardView sb = findViewById(R.id.searchBarCard);
-        if (sb != null) sb.setVisibility(View.VISIBLE);
+        setSearchBarVisible(true);
+        // First use: the location is asked only now, after SmartNavi explained itself
+        if (!locationReady) {
+            if (hasFineLocation()) proceedOnCreate();
+            else requestLocation();
+        }
     }
 
     @Override

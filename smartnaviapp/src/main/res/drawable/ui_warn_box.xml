@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3.0.0 first use: soft orange box for "only on foot" -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FFF4E5" />
+    <stroke android:width="2dp" android:color="#E8A33D" />
+    <corners android:radius="14dp" />
+</shape>

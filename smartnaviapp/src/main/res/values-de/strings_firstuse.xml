@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fu_walk_title1">GEMACHT ZUM&#160;</string>
+    <string name="fu_walk_title2">GEHEN</string>
+    <string name="fu_walk_main">SmartNavi zählt deine Schritte,\num zu wissen, wo du bist.</string>
+    <string name="fu_walk_battery">Kein GPS nötig, darum hält dein Akku\nstundenlang.</string>
+    <string name="fu_foot_only_bold">Nur zu Fuß.</string>
+    <string name="fu_foot_only_text">Im Auto oder auf dem Fahrrad gibt es keine Schritte zu zählen. Dort funktioniert es nicht.</string>
+    <string name="fu_height_title1">DEINE&#160;</string>
+    <string name="fu_height_title2">GRÖSSE</string>
+    <string name="fu_height_question">Wie groß bist du?</string>
+    <string name="fu_height_why">Aus deiner Größe berechnen wir, wie lang deine Schritte sind.</string>
+    <string name="fu_next">Weiter</string>
+    <string name="fu_start">Start</string>
+
+    <string name="loc_title1">DEIN&#160;</string>
+    <string name="loc_title2">STANDORT</string>
+    <string name="loc_main">SmartNavi braucht deinen Standort einmal am Anfang.</string>
+    <string name="loc_why">Mit GPS findet es deinen ersten Schritt. Danach zählt es deine Schritte und schaltet GPS aus. Ohne deinen Standort kann SmartNavi nicht zeigen, wo du bist.</string>
+    <string name="loc_main_precise">Bitte erlaube deinen genauen Standort.</string>
+    <string name="loc_why_precise">Ein ungefährer Standort kann mehrere Kilometer daneben liegen. SmartNavi muss genau wissen, wo dein erster Schritt ist.</string>
+    <string name="loc_steps_title">So erlaubst du es:</string>
+    <string name="loc_steps"><![CDATA[1. Tippe unten auf <b>Einstellungen öffnen</b>.<br>2. Tippe auf <b>Berechtigungen</b>, dann <b>Standort</b>.<br>3. Wähle <b>Nur während der App-Nutzung zulassen</b>.<br>4. Schalte <b>Genauen Standort verwenden</b> ein (falls vorhanden).<br>5. Komm zurück zu SmartNavi.]]></string>
+    <string name="loc_btn_allow">Standort erlauben</string>
+    <string name="loc_btn_settings">Einstellungen öffnen</string>
+    <string name="loc_btn_close">App schließen</string>
+</resources>

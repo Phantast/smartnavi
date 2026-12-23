@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fu_walk_title1">FAIT POUR&#160;</string>
+    <string name="fu_walk_title2">MARCHER</string>
+    <string name="fu_walk_main">SmartNavi compte vos pas\npour savoir où vous êtes.</string>
+    <string name="fu_walk_battery">Pas besoin de GPS, votre batterie\ntient des heures.</string>
+    <string name="fu_foot_only_bold">À pied seulement.</string>
+    <string name="fu_foot_only_text">En voiture ou à vélo, il n\'y a pas de pas à compter. Ça ne marche pas là.</string>
+    <string name="fu_height_title1">VOTRE&#160;</string>
+    <string name="fu_height_title2">TAILLE</string>
+    <string name="fu_height_question">Quelle est votre taille ?</string>
+    <string name="fu_height_why">Votre taille nous dit la longueur de vos pas.</string>
+    <string name="fu_next">Suivant</string>
+    <string name="fu_start">Commencer</string>
+
+    <string name="loc_title1">VOTRE&#160;</string>
+    <string name="loc_title2">POSITION</string>
+    <string name="loc_main">SmartNavi a besoin de votre position une fois au départ.</string>
+    <string name="loc_why">Le GPS trouve votre premier pas. Ensuite SmartNavi compte vos pas et coupe le GPS. Sans votre position, SmartNavi ne peut pas montrer où vous êtes.</string>
+    <string name="loc_main_precise">Merci d\'autoriser votre position exacte.</string>
+    <string name="loc_why_precise">Une position approximative peut être fausse de plusieurs kilomètres. SmartNavi doit savoir exactement où est votre premier pas.</string>
+    <string name="loc_steps_title">Comment l\'autoriser :</string>
+    <string name="loc_steps"><![CDATA[1. Touchez <b>Ouvrir les paramètres</b> ci-dessous.<br>2. Touchez <b>Autorisations</b>, puis <b>Position</b>.<br>3. Choisissez <b>Autoriser seulement si l\'appli est en cours d\'utilisation</b>.<br>4. Activez <b>Utiliser la position exacte</b> (si présent).<br>5. Revenez dans SmartNavi.]]></string>
+    <string name="loc_btn_allow">Autoriser la position</string>
+    <string name="loc_btn_settings">Ouvrir les paramètres</string>
+    <string name="loc_btn_close">Fermer l\'appli</string>
+</resources>
