@@ -430,7 +430,7 @@ public class NavigationController {
         }
         map.setPadding(0, top, 0, bottom);
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) controls.getLayoutParams();
-        int want = (bottom > 0 ? bottom : navBarInset) + dp(14);
+        int want = (bottom > 0 ? bottom : navBarInset) + dp(8);   // + 6 dp padding inside = 14 dp
         if (lp.bottomMargin != want) {
             lp.bottomMargin = want;
             controls.setLayoutParams(lp);

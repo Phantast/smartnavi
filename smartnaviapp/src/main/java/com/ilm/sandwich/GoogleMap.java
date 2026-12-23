@@ -857,14 +857,29 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
             }
             map.animateCamera(CameraUpdateFactory.newCameraPosition(followCamera(newPos, zoomLevel)));
         }
-        fab.hide();
         if (nav != null) nav.setFollowing(true);
+        updateFab();
     }
 
     public void setFollowOff() {
         followMe = false;
         if (nav != null && nav.isOpen()) {
             nav.setFollowing(false);   // the green 'Re-centre' pill replaces the FAB on a route
+        }
+        updateFab();
+    }
+
+    /** 3.0.0: the round green 'my position' button shows only on the plain map. While a route is
+     *  open (preview or navigating) the green 'Re-centre' pill does that job, so the button must
+     *  never sit on top of the route panel (it covered the X). */
+    private void updateFab() {
+        if (fab == null) return;
+        boolean routeOpen = nav != null && nav.isOpen();
+        if (routeOpen) {
+            fab.hide();
+            fab.setVisibility(View.GONE);
+        } else if (followMe) {
+            fab.hide();
         } else {
             fab.show();
         }
@@ -1608,6 +1623,7 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
         if (title == null || title.isEmpty()) title = address.split("\n")[0];
         followMe = false;
         nav.showRoute(r, title, address, pendingAutoStart);
+        updateFab();
         nav.onPosition(Core.startLat, Core.startLon);
         pendingAutoStart = false;
     }
@@ -1641,6 +1657,7 @@ public class GoogleMap extends AppCompatActivity implements Locationer.onLocatio
             CardView sbc = findViewById(R.id.searchBarCard);
             if (sbc != null) sbc.setVisibility(View.GONE);
             setFollowOn();
+            updateFab();
         }
         @Override public void onArrived() { }
         @Override public void onHeadingModeChanged() {
